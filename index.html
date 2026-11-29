@@ -372,8 +372,8 @@ h1.shop{font-size:34px;font-weight:400;letter-spacing:.02em;margin:0 0 18px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 18px}
 .pills button{padding:11px 18px;border-radius:22px;border:1px solid var(--line);background:#0b0b0c;color:#fff;font-size:15px;font-weight:600;transition:transform .15s}
 .pills button:active,.more:active,.ord:active{transform:scale(.96)}
-.srow{display:flex;gap:10px;align-items:center;margin-bottom:18px}
-.srow .search{flex:1;margin:0}
+.sfr{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.sfr .search{flex:1;margin:0}
 .fbtn{position:relative;flex:none;width:52px;height:52px;border-radius:18px;border:1px solid var(--line);background:#0b0b0c;display:grid;place-items:center;padding:0}
 .fbtn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 .fbtn b{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
@@ -426,7 +426,20 @@ h1.shop{font-size:34px;font-weight:400;letter-spacing:.02em;margin:0 0 18px}
 .pbar{background:linear-gradient(transparent,#000 30%)}
 #pv.show .a1,#pv.show .a2,#pv.show .a3,#pv.show .a4{animation:pgin .4s ease both}
 #pv.show .a2{animation-delay:.05s}#pv.show .a3{animation-delay:.1s}#pv.show .a4{animation-delay:.15s}
-.srow .search,.search.sm{border:0;background:none;padding:0;box-shadow:none}
+.sfr .search,.search.sm{border:0;background:none;padding:0;box-shadow:none}
+
+#nav{display:none}
+main#app{padding-bottom:30px}
+.rbs{display:flex;justify-content:flex-end;gap:10px;margin:0 0 14px}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#111113;display:grid;place-items:center;padding:0}
+.rb svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kick{font-size:12px}
+h1.shop{font-size:27px;margin-bottom:14px}
+.inf{font-size:13.5px;gap:10px;margin-bottom:10px;color:#cfcfd5}
+.inf i{width:20px;height:20px;font-size:12px;background:#13294d;color:var(--blue)}
+.pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px 0}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;padding:10px 15px;font-size:13.5px;white-space:nowrap}
 </style>
 </head>
 <body class="anim">
@@ -636,12 +649,14 @@ const filtersOn = () => S.avail !== 'stock' || (S.sort !== 'def' && S.sort !== '
 function moreHtml(l) { return l.length > S.shown ? `<button class="more" data-act="more">Показать ещё</button>` : ''; }
 function viewHome() {
   const l = list('catalog'), m = mgrName(), info = (t) => `<div class="inf"><i>!</i><span>${t}</span></div>`;
-  return `<div class="hd"><div class="kick">Каталог вещей</div><h1 class="shop">${esc(String(S.cfg.shop || 'SecurityShop').replace(/\s+/g, '').toUpperCase())}</h1>
+  const rb = (act, extra, svg) => `<button class="rb" data-act="${act}" ${extra}>${svg}</button>`;
+  const top = `<div class="rbs">${rb('tab', 'data-tab="fav"', ICON.fav)}${rb('page', 'data-p="orders"', '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>')}${rb('mgr', '', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>')}${S.isAdmin ? rb('tab', 'data-tab="admin"', ICON.admin) : ''}</div>`;
+  return top + `<div class="hd"><div class="kick">Каталог вещей</div><h1 class="shop">${esc(String(S.cfg.shop || 'SecurityShop').replace(/\s+/g, '').toUpperCase())}</h1>
     ${info('Одежда и аксессуары — всё в одном каталоге')}
     ${info(`Для заказа нажимай на товар и связывайся с менеджером (<u data-act="mgr">@${esc(m)}</u>)`)}
     ${info('Помощь с подбором, консультация и оформление заказа')}
     <div class="pills"><button data-act="page" data-p="orders">Заказы</button><button data-act="page" data-p="terms">Пользовательское соглашение</button></div></div>
-    <div class="srow">${searchBox('q')}<button class="fbtn" data-act="sheet" data-s="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtersOn() ? '<b></b>' : ''}</button></div>
+    <div class="sfr">${searchBox('q')}<button class="fbtn" data-act="sheet" data-s="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtersOn() ? '<b></b>' : ''}</button></div>
     <div class="ah"><h2>Все товары</h2><span id="cnt">${l.length} ${plural(l.length)}</span></div>
     <div class="grid" id="grid">${gridHtml(l.slice(0, S.shown), S.products.length ? 'nothing' : 'emptyAll')}</div><div id="more">${moreHtml(l)}</div>`;
 }
@@ -961,7 +976,7 @@ function render() {
   const hl = S.tab;
   $('nav').innerHTML = tabs.map(k => `<button class="${hl === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ICON[k === 'home' ? 'catalog' : k]}${k === 'home' ? T('catalog') : T(k)}</button>`).join('');
   const v = { home: viewHome, catalog: () => viewCatalog('catalog'), sale: () => viewCatalog('sale'), wheel: viewWheel, fav: viewFav, admin: viewAdmin }[S.tab];
-  $('app').innerHTML = v();
+  $('app').innerHTML = (S.tab === 'fav' || S.tab === 'admin' ? `<button class="back" data-act="tab" data-tab="home" style="margin-bottom:10px">←</button>` : '') + v();
   setupBanners();
   if (S.pv) renderProduct();
   if (S.form) renderAnyForm();
