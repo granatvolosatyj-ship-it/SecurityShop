@@ -146,7 +146,7 @@ h1.row{display:flex;align-items:center;gap:10px}
 @keyframes mq{to{transform:translateX(-50%)}}
 .sec{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
 .sec h2{margin:0;font-size:22px}
-.sec button{background:none;border:0;color:var(--red);font-size:14px;font-weight:700}
+.sec button{background:#1b1b1e;border:0;color:#fff;font-size:13px;font-weight:600;border-radius:999px;padding:10px 14px}
 .badge.sale{background:linear-gradient(90deg,#e5484d,#a3202a);overflow:hidden;box-shadow:0 0 12px rgba(229,72,77,.55)}
 .badge.sale:after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 2.6s ease-in-out infinite}
 @keyframes shine{0%{left:-70%}55%,100%{left:130%}}
@@ -310,28 +310,123 @@ nav.bar{background:linear-gradient(180deg,rgba(27,12,14,.55),rgba(10,10,10,.55))
 .bl{display:flex;gap:4px;font-size:9px;color:#777}.bl span{flex:1;text-align:center}
 .mb{height:4px;border-radius:2px;background:var(--red);margin:-2px 0 8px;opacity:.8}
 
-/* ---- баннеры: название, серое описание, красная кнопка; фото в своей колонке и не перекрывает текст ---- */
-.bs{display:grid;grid-template-columns:minmax(0,1fr) 40%;column-gap:12px;align-items:center;aspect-ratio:auto;min-height:150px;padding:16px;background:#0e0e10;border:1px solid #2a2a2e}
-.bs:after{display:none}
-.bs .bt{position:static;grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.bs .bt b{font-size:21px;font-weight:700;line-height:1.2;color:#fff}
-.bs .bt span{margin:0;font-size:14px;line-height:1.4;color:var(--mut)}
-.bs img{position:static;grid-column:2;grid-row:1;width:100%;height:100%;min-height:118px;max-height:170px;border-radius:16px;object-fit:cover;display:block}
-.bs .bt .go{position:static;width:auto;height:44px;margin-top:8px;padding:0 18px;border-radius:999px;background:var(--red);display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:#fff}
-.bs.noimg{grid-template-columns:minmax(0,1fr)}
-.bs.plain{display:block;padding:0;aspect-ratio:16/9}
-.bs.plain img{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0}
-.bs.plain .bt{display:none}
-.bs.plain .go{position:absolute;right:16px;bottom:16px;z-index:2;width:auto;height:40px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.55);display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:#fff}
-/* каталог: текст слева, фото справа в своей колонке */
-.tile.big{display:grid;grid-template-columns:minmax(0,1fr) 42%;column-gap:12px;align-items:center;height:auto;min-height:118px;padding:14px 14px 14px 18px}
-.tile.big:after{display:none}
-.tile.big .tx{position:static;transform:none;grid-column:1;grid-row:1;align-self:end;right:auto;left:auto}
-.tile.big .ar{position:static;transform:none;grid-column:1;grid-row:2;justify-self:start;align-self:start;margin-top:8px;width:44px;height:44px}
-.tile.big .cv{position:static;grid-column:2;grid-row:1 / span 2;height:100px;border-radius:14px;overflow:hidden;gap:2px}
-.tile.big .tx span{color:var(--mut)}
-.tile.big:has(.cv:empty){grid-template-columns:minmax(0,1fr)}
-.tile.big .cv:empty{display:none}
+/* ---- home tiles (2 rows) ---- */
+.hg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.hg .tile{position:relative;height:150px;border-radius:24px;border:1px solid #26262a;box-shadow:none;background:#111113;padding:0}
+.hg .t-cat{grid-column:span 3;border-color:#26262a}
+.hg .t-sale{grid-column:span 2;background:linear-gradient(135deg,#d6393f,#7d1520);border:0}
+.hg .t-rev{grid-column:span 2}
+.hg .t-whl{grid-column:span 3;background:linear-gradient(135deg,#2a2a2e,#0e0e10)}
+.hg .t-whl.full{grid-column:span 5}
+.hg .tile .tx{left:16px;right:12px;top:16px;bottom:auto;transform:none}
+.hg .tile .tx b{font-size:20px;font-weight:800;line-height:1.1}
+.hg .tile .tx span{display:block;margin-top:6px;font-size:12px;color:#c9c9cf;font-weight:500;line-height:1.3}
+.hg .t-sale .tx span{color:#ffd9db}
+.hg .tile .ar{right:auto;left:16px;top:auto;bottom:14px;transform:none;width:36px;height:36px;background:#fff;color:#000;font-weight:700}
+.hg .t-cat .cv{position:absolute;inset:0;display:flex}
+.hg .t-cat .cv img{flex:1;min-width:0;height:100%;object-fit:cover}
+.hg .t-cat:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2) 80%)}
+.hg .tile .tx,.hg .tile .ar{z-index:2}
+.hg .tile svg.mw{position:absolute;right:-16px;bottom:-16px;width:96px;height:96px;opacity:.5}
+.hg .tile.hasimg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.75))}
+.hg .tbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* ---- catalog hub ---- */
+.seg{display:flex;gap:6px;background:#101012;border:1px solid var(--line);border-radius:999px;padding:4px;margin:12px 0}
+.seg button{flex:1;border:0;border-radius:999px;background:transparent;color:#aaa;font-size:15px;font-weight:700;padding:11px 10px}
+.seg button.on{background:#fff;color:#000}
+.seg i{font-style:normal;opacity:.55;font-weight:600;margin-left:6px;font-size:13px}
+.hubh{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;color:var(--mut);font-size:14px}
+.hubh button{background:none;border:0;color:var(--red);font-weight:700;font-size:13px;padding:0}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ct{position:relative;height:210px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#111113;padding:0;color:#fff;text-align:left}
+.ct.w{grid-column:span 2;height:240px}
+.ct img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.ct:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.85))}
+.ct .tx{position:absolute;left:16px;bottom:14px;right:56px;z-index:2}
+.ct .tx b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.ct .tx span{display:block;margin-top:4px;font-size:13px;color:#c9c9cf}
+.ct .ar{position:absolute;right:14px;bottom:14px;z-index:2;font-size:20px;font-weight:700}
+.ct:active{transform:scale(.98)}
+/* ---- product card ---- */
+.card .meta{display:block;padding:10px 12px 12px}
+.card .meta small{font-size:10px;min-height:12px}
+.card .meta b{font-size:15px;font-weight:700;margin:3px 0 8px;white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.szr{display:flex;gap:6px;min-height:28px;margin-bottom:8px}
+.szr i{font-style:normal;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:#1b1b1e;display:grid;place-items:center;font-size:12px;font-weight:600}
+.cbar{display:flex;align-items:center;gap:8px}
+.cbar .pr{flex:1;min-width:0}
+.cbar .fav{position:static;width:36px;height:36px;background:#1b1b1e;flex:none}
+.cbar .cm{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0}
+.cbar .cm svg{width:17px;height:17px;fill:#000;stroke:none}
+.card .price{font-size:15px;font-weight:800;white-space:nowrap}
+.cbar{gap:6px}.cbar .fav,.cbar .cm{width:32px;height:32px}.card .old{white-space:nowrap}
+
+:root{--blue:#3d8bfd}
+header.top .hr{margin-left:auto}
+.hd{padding:6px 0 4px}
+.kick{color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+h1.shop{font-size:34px;font-weight:400;letter-spacing:.02em;margin:0 0 18px}
+.inf{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:15px;line-height:1.4;color:#e4e4e8}
+.inf i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-style:normal;font-weight:800;font-size:14px;display:grid;place-items:center}
+.inf u{text-decoration:none;color:var(--blue)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 18px}
+.pills button{padding:11px 18px;border-radius:22px;border:1px solid var(--line);background:#0b0b0c;color:#fff;font-size:15px;font-weight:600;transition:transform .15s}
+.pills button:active,.more:active,.ord:active{transform:scale(.96)}
+.srow{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.srow .search{flex:1;margin:0}
+.fbtn{position:relative;flex:none;width:52px;height:52px;border-radius:18px;border:1px solid var(--line);background:#0b0b0c;display:grid;place-items:center;padding:0}
+.fbtn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.fbtn b{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.ah{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}
+.ah h2{margin:0;font-size:24px}.ah span{color:var(--mut);font-size:14px}
+.card .meta small{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.06em;min-height:13px}
+.card .meta b{min-height:36px;margin:4px 0 8px}
+.card .ph .fav{top:8px;right:8px;width:34px;height:34px}
+.card .ph:after{display:none}
+.szr{display:flex;flex-wrap:wrap;min-height:0;margin-bottom:10px}
+.szr i.cd{background:transparent;border:1px solid #2a2a2e;color:#c9c9cf;font-weight:500}
+.card .pr{margin-bottom:10px}
+.card .price{font-size:20px;font-weight:800}
+.card .old{display:block;margin:1px 0 0}
+.ord{width:100%;border:0;border-radius:14px;padding:12px;background:#fff;color:#000;font-size:15px;font-weight:700;transition:transform .15s}
+.more{display:block;width:100%;margin:18px 0 8px;padding:16px;border-radius:18px;border:1px solid var(--line);background:#0b0b0c;color:#fff;font-size:16px;font-weight:600;transition:transform .15s}
+#pg.show .pgw{animation:pgin .28s ease both}
+@keyframes pgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pgw{padding:16px 18px 40px}
+.pgt{color:var(--blue);font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 18px}
+.pgs{border-top:1px solid var(--line);padding:16px 0}
+.pgs:first-of-type{border-top:0;padding-top:0}
+.pgs h4{margin:0 0 8px;color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pgs p{margin:0;font-size:16px;line-height:1.5;color:#e4e4e8}
+.pgs u{text-decoration:none;color:var(--blue)}
+.sheet.big{max-height:90vh}
+.fh{display:flex;justify-content:space-between;align-items:center}.fh h3{margin:0}
+.frs{background:none;border:0;color:var(--blue);font-size:15px;font-weight:600}
+.fl{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 10px}
+.fcs{display:flex;flex-wrap:wrap;gap:8px}
+.fc{padding:10px 15px;border-radius:20px;border:1px solid var(--line);background:#151518;color:#ddd;font-size:14px;transition:background .15s,transform .15s}
+.fc:active{transform:scale(.95)}
+.fc.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.search.sm{margin:0 0 10px}.search.sm input{padding:11px 14px 11px 42px;border-radius:14px;font-size:15px}
+.fsb{position:sticky;bottom:-22px;margin:18px -18px -22px;padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:#0e0e10}
+.btn.blue{background:var(--blue)}
+.fsb .btn.blue{width:100%}
+.pbody .pk{color:var(--blue);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.pbody h2{font-size:30px;line-height:1.12;margin:0 0 10px}
+.pbr{color:var(--mut);font-size:18px;margin-bottom:18px}
+.ppr{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.ppr .price{font-size:34px;font-weight:800;color:#fff}
+.ppr .old{font-size:16px}
+.ppr em{font-style:normal;font-size:16px;font-weight:700}.ppr em.yes{color:#3fbf72}.ppr em.no{color:var(--red)}
+.pinfo{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:6px}
+.pinfo div{flex:1;text-align:center}
+.pinfo span{display:block;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.pinfo b{font-size:20px}
+.pdesc{margin:0 0 110px;font-size:16px;line-height:1.55;color:#d8d8dd;white-space:pre-wrap}
+.pbar{background:linear-gradient(transparent,#000 30%)}
+#pv.show .a1,#pv.show .a2,#pv.show .a3,#pv.show .a4{animation:pgin .4s ease both}
+#pv.show .a2{animation-delay:.05s}#pv.show .a3{animation-delay:.1s}#pv.show .a4{animation-delay:.15s}
+.srow .search,.search.sm{border:0;background:none;padding:0;box-shadow:none}
 </style>
 </head>
 <body class="anim">
@@ -341,6 +436,7 @@ nav.bar{background:linear-gradient(180deg,rgba(27,12,14,.55),rgba(10,10,10,.55))
 <nav class="bar" id="nav"></nav>
 <div class="overlay" id="pv"></div>
 <div class="overlay" id="fm"></div>
+<div class="overlay" id="pg"></div>
 <div class="zbg" id="zv"></div>
 <div class="sbg" id="sbg" data-act="sheet-close"></div>
 <div class="sheet" id="sheet"></div>
@@ -399,8 +495,8 @@ const ICON = {
 };
 
 const S = { lang: null, products: [], favs: new Set(), isAdmin: false, cfg: { shop:'SecurityShop', manager:'', tiktok:'' },
-  coupons: [], refAmount: 500, aCoupons: [], lp: 0, brands: [], banners: [], prizes: [], home: { saleMax: 80, cover: null, coverSale: null, coverWheel: null, wheelProduct: null }, spin: null,
-  tab: 'home', q: '', cat: '', fBrand: new Set(), fSize: new Set(), pmin: '', pmax: '', sort: 'def', sheet: null,
+  cv: 'cat', coupons: [], refAmount: 500, aCoupons: [], lp: 0, brands: [], banners: [], prizes: [], home: { saleMax: 80, cover: null, coverSale: null, coverWheel: null, coverReviews: null, reviewsUrl: '', reviewsText: '', wheelProduct: null }, spin: null,
+  tab: 'home', avail: 'stock', fSale: false, shown: 10, page: null, fbq: '', fcq: '', q: '', cat: '', fBrand: new Set(), fSize: new Set(), pmin: '', pmax: '', sort: 'def', sheet: null,
   at: 'items', aStats: null, aAud: 0, favPrice: {}, zoom: null, pvSize: '', aPrizes: [], aSpins: [], pv: null, form: null, rot: 0, spinning: false };
 try { S.lang = localStorage.getItem('lang'); } catch(e){}
 if (!S.lang) {
@@ -448,7 +544,7 @@ function track(kind, pid, size) {
 async function loadAll() {
   const d = await api('/api/bootstrap');
   S.cfg = d.config; S.isAdmin = d.isAdmin; S.products = d.products; S.favs = new Set(d.favorites);
-  S.favPrice = d.favPrices || {}; S.brands = d.brands; S.banners = d.banners; S.prizes = d.prizes; S.home = d.home; S.spin = d.spin; S.coupons = d.coupons || []; S.refAmount = d.refAmount || 500;
+  S.favPrice = d.favPrices || {}; S.brands = d.brands; S.banners = d.banners; S.prizes = d.prizes; S.home = d.home; S.spin = d.spin; S.coupons = d.coupons || []; S.popular = d.popular || []; S.refAmount = d.refAmount || 500;
 }
 
 /* ---------- lists / filters ---------- */
@@ -458,8 +554,9 @@ function list(mode) {
   const q = S.q.trim().toLowerCase();
   const mn = parseInt(S.pmin, 10), mx = parseInt(S.pmax, 10);
   let r = S.products.filter(p => {
-    if (mode === 'sale' && (!disc(p) || p.sold)) return false;
-    if (mode === 'catalog' && S.cat && p.category !== S.cat) return false;
+    if (S.avail === 'stock' && p.sold) return false;
+    if ((mode === 'sale' || S.fSale) && (!disc(p) || p.sold)) return false;
+    if (S.cat && p.category !== S.cat) return false;
     if (S.fBrand.size && !S.fBrand.has(p.brand)) return false;
     if (S.fSize.size && !sizesOf(p).some(x => S.fSize.has(x.toUpperCase()))) return false;
     if (mn && p.price < mn) return false;
@@ -467,21 +564,24 @@ function list(mode) {
     if (!q) return true;
     return (p.title_ru + ' ' + p.title_en + ' ' + p.category + ' ' + p.brand).toLowerCase().includes(q);
   });
+  const rk = p => { const k = Object.keys(COND).indexOf(p.cond); return k < 0 ? 9 : k; };
   const by = { date: (a, b) => new Date(b.created_at) - new Date(a.created_at), asc: (a, b) => a.price - b.price,
-    desc: (a, b) => b.price - a.price, disc: (a, b) => disc(b) - disc(a), discAsc: (a, b) => disc(a) - disc(b) }[S.sort];
+    desc: (a, b) => b.price - a.price, cond: (a, b) => rk(a) - rk(b), disc: (a, b) => disc(b) - disc(a), discAsc: (a, b) => disc(a) - disc(b) }[S.sort];
   if (by) r = r.slice().sort(by);
   return r;
 }
 function card(p, i) {
-  const on = S.favs.has(p.id), d = disc(p);
+  const on = S.favs.has(p.id), d = disc(p), szs = sizesOf(p);
   const img = p.photos[0] ? `<img loading="lazy" src="/img/${p.photos[0]}">` : '<div class="noimg"></div>';
   const badge = (p.sold ? `<span class="badge">${T('sold')}</span>` : d ? `<span class="badge sale">-${d}%</span>` : '') +
     (!p.sold && on && S.favPrice[p.id] > p.price ? `<span class="badge drop">↓ ${T('cheaper')}</span>` : '');
+  const cl = condL(p.cond);
+  const chips = (szs.length || cl) ? `<div class="szr">${szs.slice(0, 2).map(x => `<i>${esc(x)}</i>`).join('')}${szs.length > 2 ? `<i>+${szs.length - 2}</i>` : ''}${cl ? `<i class="cd">${esc(cl)}</i>` : ''}</div>` : '';
   return `<div class="card ${p.sold ? 'sold' : ''}" style="--i:${Math.min(i || 0, 8)}" data-act="open" data-id="${p.id}">
-    <div class="ph">${img}${badge}
-    <button class="fav ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button></div>
-    <div class="meta"><div class="mi"><small>${esc(p.brand || p.category)}${condL(p.cond) ? ' · ' + esc(condL(p.cond)) : ''}</small><b>${esc(tr(p, 'title'))}</b>
-    <span class="price">${price(p.price)}</span>${d ? `<span class="old">${price(p.old_price)}</span>` : ''}</div><div class="mgo">→</div></div></div>`;
+    <div class="ph">${img}${badge}<button class="fav ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button></div>
+    <div class="meta"><small>${esc(p.category || p.brand || '')}</small><b>${esc(tr(p, 'title'))}</b>${chips}
+    <div class="pr"><span class="price">${price(p.price)}</span>${d ? `<span class="old">${price(p.old_price)}</span>` : ''}</div>
+    ${p.sold ? '' : `<button class="ord" data-act="cardmsg" data-id="${p.id}">Заказать</button>`}</div></div>`;
 }
 function gridHtml(l, emptyKey) {
   if (!l.length) return `<div class="empty"><div class="circle">${ICON.search}</div>${T(emptyKey || 'nothing')}</div>`;
@@ -515,15 +615,10 @@ function bannerList() {
 }
 function bannersHtml() {
   const b = bannerList();
-  const go = x => x.target ? `<div class="go">${S.lang === 'en' ? 'Open' : 'Открыть'} →</div>` : '';
-  return `<div class="bn" id="bn">${b.map(x => {
-    const plain = !tr(x, 'title') && !tr(x, 'text');
-    const cls = (plain ? 'plain' : '') + (x.asset_id ? '' : ' noimg');
-    return `<div class="bs ${cls}" data-act="bn" data-t="${x.target}">
-    <div class="bt"><b>${esc(tr(x, 'title'))}</b>${tr(x, 'text') ? `<span>${esc(tr(x, 'text'))}</span>` : ''}${plain ? '' : go(x)}</div>
+  return `<div class="bn" id="bn">${b.map(x => `<div class="bs ${!tr(x, 'title') && !tr(x, 'text') ? 'plain' : ''}" data-act="bn" data-t="${x.target}">
     ${x.asset_id ? `<img src="/asset/${x.asset_id}">` : ''}
-    ${plain ? go(x) : ''}</div>`;
-  }).join('')}</div>
+    <div class="bt"><b>${esc(tr(x, 'title'))}</b>${tr(x, 'text') ? `<span>${esc(tr(x, 'text'))}</span>` : ''}</div>
+    ${x.target ? '<div class="go">→</div>' : ''}</div>`).join('')}</div>
     ${b.length > 1 ? `<div class="bdots" id="bdots">${b.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '<div style="height:10px"></div>'}`;
 }
 function coverHtml() {
@@ -536,23 +631,39 @@ function miniWheel() {
   for (let i = 0; i < 8; i += 2) s += `<path d="M50 50 L${50 + 48 * Math.sin(i * Math.PI / 4)} ${50 - 48 * Math.cos(i * Math.PI / 4)} A48 48 0 0 1 ${50 + 48 * Math.sin((i + 1) * Math.PI / 4)} ${50 - 48 * Math.cos((i + 1) * Math.PI / 4)} Z" fill="#e5484d"/>`;
   return s + '<circle cx="50" cy="50" r="9" fill="#000" stroke="#fff" stroke-width="2"/></svg>';
 }
+function mgrName() { return String(S.cfg.manager || 'POKET8').replace(/^@/, ''); }
+const filtersOn = () => S.avail !== 'stock' || (S.sort !== 'def' && S.sort !== 'date') || S.fBrand.size || S.cat || S.fSize.size || S.pmin || S.pmax || S.fSale;
+function moreHtml(l) { return l.length > S.shown ? `<button class="more" data-act="more">Показать ещё</button>` : ''; }
 function viewHome() {
-  const n = inStock().length, md = maxDisc();
-  const brands = S.brands.map(b => esc(b.name));
-  const row = brands.map(b => `<span data-act="brand" data-v="${b}">${b}</span><i>●</i>`).join('');
-  const mq = brands.length ? `<div class="mq"><div class="mqt">${row.repeat(brands.length < 5 ? 3 : 1)}${row.repeat(brands.length < 5 ? 3 : 1)}</div></div>` : '';
-  const news = S.products.filter(p => !p.sold).slice(0, 6);
-  return bannersHtml() +
-    `<button class="tile big" data-act="tab" data-tab="catalog">${coverHtml()}<div class="tx"><b>${T('catalog')}</b><span>${n} ${plural(n)} ${T('inStock')}</span></div><div class="ar">→</div></button>
-    <div class="two">
-      <button class="tile sq sale ${S.home.coverSale ? 'hasimg' : ''}" data-act="tab" data-tab="sale">${S.home.coverSale ? `<img class="tbg" src="/asset/${S.home.coverSale}">` : ''}
-        <div class="tx"><b>${T('sale')}</b><span>${cap(T('upto'))} ${S.home.saleMax || 80}%</span></div><div class="ar">→</div></button>
-      <button class="tile sq whl ${S.home.coverWheel ? 'hasimg' : ''}" data-act="tab" data-tab="wheel">${S.home.coverWheel ? `<img class="tbg" src="/asset/${S.home.coverWheel}">` : ''}
-        <div class="tx"><b>${T('wheel')}</b><span>${T('wheelShort')}</span></div><div class="ar">→</div></button>
-    </div>` + mq +
-    (news.length ? searchBox('hq') + `<div class="sec"><h2>${T('newest')}</h2><button data-act="tab" data-tab="catalog">${T('seeAll')} →</button></div>
-      <div class="grid">${news.map(card).join('')}</div>
-      <button class="btn full" style="margin-top:16px" data-act="tab" data-tab="catalog">${T('toCatalog')} →</button>` : '') + inviteHtml() + footer();
+  const l = list('catalog'), m = mgrName(), info = (t) => `<div class="inf"><i>!</i><span>${t}</span></div>`;
+  return `<div class="hd"><div class="kick">Каталог вещей</div><h1 class="shop">${esc(String(S.cfg.shop || 'SecurityShop').replace(/\s+/g, '').toUpperCase())}</h1>
+    ${info('Одежда и аксессуары — всё в одном каталоге')}
+    ${info(`Для заказа нажимай на товар и связывайся с менеджером (<u data-act="mgr">@${esc(m)}</u>)`)}
+    ${info('Помощь с подбором, консультация и оформление заказа')}
+    <div class="pills"><button data-act="page" data-p="orders">Заказы</button><button data-act="page" data-p="terms">Пользовательское соглашение</button></div></div>
+    <div class="srow">${searchBox('q')}<button class="fbtn" data-act="sheet" data-s="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtersOn() ? '<b></b>' : ''}</button></div>
+    <div class="ah"><h2>Все товары</h2><span id="cnt">${l.length} ${plural(l.length)}</span></div>
+    <div class="grid" id="grid">${gridHtml(l.slice(0, S.shown), S.products.length ? 'nothing' : 'emptyAll')}</div><div id="more">${moreHtml(l)}</div>`;
+}
+const PAGES = {
+  orders: ['Доставка и самовывоз', [
+    ['', 'Доступные способы получения заказа уточняйте у менеджера. Все детали согласовываются индивидуально.'],
+    ['Способы получения', '• Самовывоз — возможность и место встречи согласовываются с менеджером.<br>• Доставка — условия и адрес получения уточняйте при оформлении заказа.'],
+    ['Сроки и стоимость', 'Сроки и стоимость доставки зависят от выбранного способа получения и региона. Менеджер сообщит подробности после оформления заявки.'],
+    ['Оплата', 'Оплата производится по договорённости с менеджером. Все детали оплаты уточняются индивидуально.'],
+    ['Связь', 'Менеджер <u data-act="mgr">@{M}</u>']]],
+  terms: ['Пользовательское соглашение', [
+    ['', 'Оформляя заказ в SecurityShop, вы подтверждаете согласие с условиями покупки. Пожалуйста, ознакомьтесь с ними перед оформлением заказа.'],
+    ['Заказ и покупка', 'После подтверждения заказа менеджером покупка считается окончательной. Перед оформлением внимательно проверяйте выбранный товар, размер, цвет и другие характеристики.'],
+    ['Возврат и обмен', 'Возврат и обмен товаров не предусмотрены. Все покупки являются окончательными.'],
+    ['Ответственность покупателя', 'Покупатель самостоятельно проверяет характеристики товара и уточняет все интересующие вопросы у менеджера до подтверждения заказа.'],
+    ['Связь', 'По всем вопросам, связанным с заказом, обращайтесь к менеджеру.']]]
+};
+function openPage(k) {
+  const pg = PAGES[k]; if (!pg) return; S.page = k;
+  $('pg').innerHTML = `<div class="pgw"><button class="back" data-act="page-close">←</button><div class="pgt">${pg[0]}</div>` +
+    pg[1].map(([h, t]) => `<div class="pgs">${h ? `<h4>${h}</h4>` : ''}<p>${t.replace('{M}', esc(mgrName()))}</p></div>`).join('') + `</div>`;
+  $('pg').classList.add('show'); $('pg').scrollTop = 0; updateBack();
 }
 
 /* ---------- CATALOG / SALE ---------- */
@@ -560,8 +671,28 @@ function filterBar() {
   const f = (k, label, on) => `<button class="fb ${on ? 'on' : ''}" data-act="sheet" data-s="${k}">${label}${on ? ' •' : ''}</button>`;
   return `<div class="fbar">${f('sort', '⇅ ' + T('sort'), S.sort !== 'def')}${f('brand', T('brand'), S.fBrand.size)}${f('size', T('size'), S.fSize.size)}${f('price', T('priceF'), S.pmin || S.pmax)}</div>`;
 }
+function hubHtml() {
+  const inst = S.products.filter(p => !p.sold), N = inst.length;
+  const brandSet = new Set([...S.brands.map(b => b.name), ...S.products.map(p => p.brand)].filter(Boolean));
+  const brands = [...brandSet].map(b => ({ n: b, c: inst.filter(p => p.brand === b).length })).filter(x => x.c).sort((a, b) => b.c - a.c);
+  const catNames = [...new Set(S.products.map(p => p.category).filter(Boolean))];
+  const cats = catNames.map(c => ({ n: c, c: inst.filter(p => p.category === c).length })).filter(x => x.c).sort((a, b) => b.c - a.c);
+  const isB = S.cv === 'brand', items = isB ? brands : cats;
+  const ph = (f) => { const p = inst.find(f && (x => f(x) && x.photos[0])); return p ? p.photos[0] : null; };
+  const tile = (x, i) => {
+    const pid = isB ? ph(p => p.brand === x.n) : ph(p => p.category === x.n);
+    const wide = i === 0 || (i === items.length - 1 && items.length % 2 === 0);
+    return `<button class="ct ${wide ? 'w' : ''}" data-act="${isB ? 'brand' : 'cat'}" data-${isB ? 'v' : 'cat'}="${esc(x.n)}">${pid ? `<img loading="lazy" src="/img/${pid}">` : ''}
+      <div class="tx"><b>${esc(x.n)}</b><span>${x.c} ${plural(x.c)}</span></div><div class="ar">→</div></button>`;
+  };
+  return `<h1>${T('catalog')}</h1>${searchBox('hq')}
+    <div class="seg"><button class="${!isB ? 'on' : ''}" data-act="cv" data-v="cat">${S.lang === 'ru' ? 'Категории' : 'Categories'}<i>${cats.length}</i></button><button class="${isB ? 'on' : ''}" data-act="cv" data-v="brand">${S.lang === 'ru' ? 'Бренды' : 'Brands'}<i>${brands.length}</i></button></div>
+    <div class="hubh"><span>${isB ? (S.lang === 'ru' ? 'Выберите бренд' : 'Choose a brand') : (S.lang === 'ru' ? 'Выберите категорию' : 'Choose a category')}</span><button data-act="cat" data-cat="">${S.lang === 'ru' ? 'Все товары' : 'All items'} · ${N} →</button></div>
+    ${items.length ? `<div class="cgrid">${items.map(tile).join('')}</div>` : `<div class="empty"><div class="circle">${ICON.search}</div>${T('emptyAll')}</div>`}` + footer();
+}
 function viewCatalog(mode) {
   const sale = mode === 'sale';
+  if (!sale && S.cv !== 'list' && !S.q) return hubHtml();
   let chips = '';
   if (!sale) {
     const cats = [...new Set(S.products.map(p => p.category).filter(Boolean))];
@@ -569,7 +700,7 @@ function viewCatalog(mode) {
       cats.map(c => `<button class="chip ${S.cat === c ? 'on' : ''}" data-act="cat" data-cat="${esc(c)}">${esc(c)}<i>${S.products.filter(p => p.category === c).length}</i></button>`).join('') + '</div>';
   }
   const l = list(mode);
-  const head = sale ? `<h1 class="row"><button class="back" data-act="tab" data-tab="home">←</button>${T('sale')}</h1>` : `<h1>${T('catalog')}</h1>`;
+  const head = sale ? `<h1 class="row"><button class="back" data-act="tab" data-tab="home">←</button>${T('sale')}</h1>` : `<h1 class="row"><button class="back" data-act="cv" data-v="back">←</button>${esc(S.cat || ([...S.fBrand][0] || '') || T('catalog'))}</h1>`;
   return head + searchBox() + filterBar() + chips + `<div class="cnt" id="cnt">${T('found')}: ${l.length}</div>` +
     `<div class="grid" id="grid">${gridHtml(l, S.products.length ? 'nothing' : 'emptyAll')}</div>`;
 }
@@ -580,13 +711,37 @@ function viewFav() {
 }
 function refreshGrid() {
   const g = $('grid'); if (!g) return;
-  const m = S.tab === 'sale' ? 'sale' : 'catalog';
-  const l = list(m);
-  g.innerHTML = gridHtml(l, S.products.length ? 'nothing' : 'emptyAll');
-  if ($('cnt')) $('cnt').textContent = T('found') + ': ' + l.length;
+  const l = list('catalog');
+  g.innerHTML = gridHtml(l.slice(0, S.shown), S.products.length ? 'nothing' : 'emptyAll');
+  if ($('cnt')) $('cnt').textContent = l.length + ' ' + plural(l.length);
+  if ($('more')) $('more').innerHTML = moreHtml(l);
 }
 function discBase(p) { return p.old_price > p.price ? p.old_price : p.price; }
+function fchips(arr, on, act) { return arr.map(([v, label]) => `<button class="fc ${on(v) ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}">${label}</button>`).join(''); }
+function brandChips() {
+  const q = S.fbq.trim().toLowerCase();
+  const bs = [...new Set([...S.brands.map(b => b.name), ...S.products.map(p => p.brand)].filter(Boolean))].sort((a, b) => a.localeCompare(b)).filter(b => !q || b.toLowerCase().includes(q));
+  return fchips([['', 'Все бренды'], ...bs.map(b => [b, esc(b)])], v => v ? S.fBrand.has(v) : !S.fBrand.size, 'f-brand');
+}
+function catChips() {
+  const q = S.fcq.trim().toLowerCase();
+  const cs = [...new Set(S.products.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b)).filter(c => !q || c.toLowerCase().includes(q));
+  return fchips([['', 'Все категории'], ...cs.map(c => [c, esc(c)])], v => v ? S.cat === v : !S.cat, 'f-cat');
+}
+function filtersHtml() {
+  const ss = [...new Set(S.products.flatMap(sizesOf).map(x => x.toUpperCase()))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const sortOn = v => (S.sort === 'def' ? 'date' : S.sort) === v;
+  return `<div class="fh"><h3>Фильтры</h3><button class="frs" data-act="f-reset">Сбросить</button></div>
+    <div class="fl">Сортировка</div><div class="fcs">${fchips([['date', 'Сначала новые'], ['asc', 'Сначала дешевле'], ['desc', 'Сначала дороже'], ['cond', 'По состоянию']], sortOn, 'f-sort')}</div>
+    <div class="fl">Наличие</div><div class="fcs">${fchips([['stock', 'Только в наличии'], ['all', 'Все вещи']], v => S.avail === v, 'f-av')}${fchips([['sale', 'Со скидкой']], () => S.fSale, 'f-sale')}</div>
+    <div class="fl">Бренд</div><div class="search sm">${ICON.search}<input id="fbq" type="search" placeholder="Поиск бренда" value="${esc(S.fbq)}"></div><div class="fcs" id="bchips">${brandChips()}</div>
+    <div class="fl">Категория</div><div class="search sm">${ICON.search}<input id="fcq" type="search" placeholder="Поиск категории" value="${esc(S.fcq)}"></div><div class="fcs" id="cchips">${catChips()}</div>
+    ${ss.length ? `<div class="fl">Размер</div><div class="fcs">${fchips(ss.map(x => [x, esc(x)]), v => S.fSize.has(v), 'f-size')}</div>` : ''}
+    <div class="fl">Цена, ₽</div><div class="prow"><input id="sh_min" type="number" inputmode="numeric" placeholder="От" value="${esc(S.pmin)}"><input id="sh_max" type="number" inputmode="numeric" placeholder="До" value="${esc(S.pmax)}"></div>
+    <div class="fsb"><button class="btn blue" id="fshow" data-act="sheet-close">Показать ${list('catalog').length}</button></div>`;
+}
 function sheetHtml() {
+  if (S.sheet === 'filters') return filtersHtml();
   if (S.sheet === 'disc') {
     const p = S.products.find(x => x.id === S.discId); if (!p) return '';
     return `<h3>Скидка на товар</h3><div class="hint" style="margin:0 0 12px;font-size:14px;line-height:1.5">${esc(tr(p, 'title'))}<br>Цена без скидки: <b>${price(discBase(p))}</b></div>
@@ -613,7 +768,9 @@ function sheetHtml() {
   return h + `<div class="shr">${rs}<button class="btn" data-act="sheet-close">${T('done')}</button></div>`;
 }
 function discPrev(p, pct) { return pct > 0 && pct < 100 ? `Новая цена: <b style="color:#ff6b6f">${price(Math.round(discBase(p) * (1 - pct / 100)))}</b> (было ${price(discBase(p))}, -${pct}%)` : 'Введите процент скидки'; }
-function showSheet(k) { S.sheet = k; $('sheet').innerHTML = sheetHtml(); $('sheet').classList.add('show'); $('sbg').classList.add('show'); }
+function fRe() { const sc = $('sheet').scrollTop; $('sheet').innerHTML = sheetHtml(); $('sheet').scrollTop = sc; }
+function fCount() { const b = $('fshow'); if (b) b.textContent = 'Показать ' + list('catalog').length; }
+function showSheet(k) { S.sheet = k; $('sheet').classList.toggle('big', k === 'filters'); $('sheet').innerHTML = sheetHtml(); $('sheet').classList.add('show'); $('sbg').classList.add('show'); }
 function hideSheet() { S.sheet = null; $('sheet').classList.remove('show'); $('sbg').classList.remove('show'); }
 
 /* ---------- WHEEL ---------- */
@@ -722,6 +879,10 @@ function viewAdmin() {
       covBlock('bn_wheel', 'Фото стандартного баннера «Колесо призов»', S.home.bnWheel, 'Сейчас — тёмный фон. Виден, пока нет своих баннеров.') +
       covBlock('bn_invite', 'Фото баннера «Позови друга»', S.home.bnInvite, 'Сейчас — тёмный фон.') +
       covBlock('cover', 'Фото плитки «Каталог»', S.home.cover, 'Сейчас — автоколлаж из фото последних товаров.') +
+      `<div class="sub2">Плитка «Отзывы» на главной</div><div class="inl"><input id="rvurl" type="text" placeholder="Ссылка на отзывы (канал, пост, сайт)" value="${esc(S.home.reviewsUrl || '')}"></div>
+      <div class="inl" style="margin-top:8px"><input id="rvtxt" type="text" placeholder="Подпись, например 700+ отзывов" value="${esc(S.home.reviewsText || '')}"><button data-act="rv-save">Сохранить</button></div>
+      <div class="hint">Пока ссылка пустая, плитки «Отзывы» нет, а «Колесо призов» занимает всю ширину.</div>` +
+      covBlock('cover_reviews', 'Фото плитки «Отзывы»', S.home.coverReviews, 'Сейчас — тёмный фон.') +
       covBlock('cover_sale', 'Фото плитки «Скидки»', S.home.coverSale, 'Сейчас — красный фон.') +
       covBlock('cover_wheel', 'Фото плитки «Колесо призов»', S.home.coverWheel, 'Сейчас — красный фон с колесом.') +
       `<div class="sub2">Бренды (бегущая строка)</div>
@@ -792,12 +953,13 @@ const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.
 
 /* ---------- main render ---------- */
 function render() {
-  $('logo').textContent = 'Security Shop';
+  if (['catalog', 'sale', 'wheel'].includes(S.tab)) S.tab = 'home';
+  $('logo').textContent = '';
   $('lang').textContent = S.lang === 'ru' ? 'EN' : 'RU';
   document.documentElement.lang = S.lang;
-  const tabs = ['home', 'catalog', 'fav']; if (S.isAdmin) tabs.push('admin');
-  const hl = { sale: 'home', wheel: 'home' }[S.tab] || S.tab;
-  $('nav').innerHTML = tabs.map(k => `<button class="${hl === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ICON[k]}${T(k)}</button>`).join('');
+  const tabs = ['home', 'fav']; if (S.isAdmin) tabs.push('admin');
+  const hl = S.tab;
+  $('nav').innerHTML = tabs.map(k => `<button class="${hl === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${ICON[k === 'home' ? 'catalog' : k]}${k === 'home' ? T('catalog') : T(k)}</button>`).join('');
   const v = { home: viewHome, catalog: () => viewCatalog('catalog'), sale: () => viewCatalog('sale'), wheel: viewWheel, fav: viewFav, admin: viewAdmin }[S.tab];
   $('app').innerHTML = v();
   setupBanners();
@@ -824,13 +986,14 @@ function renderProduct() {
   const dots = p.photos.length > 1 ? `<div class="dots">${p.photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '';
   const sz = sizesOf(p), ds = tr(p, 'desc');
   $('pv').innerHTML = `<button class="pback" data-act="pv-close">←</button><div class="gal" id="gal">${slides}</div>${dots}
-    <div class="pbody"><small>${esc(p.brand || p.category)}</small><h2>${esc(tr(p, 'title'))}</h2>
-    <span class="price">${price(p.price)}</span>${d ? `<span class="old" style="font-size:16px">${price(p.old_price)}</span> <span class="badge sale" style="position:relative;display:inline-block;margin-left:6px">-${d}%</span>` : ''}
-    ${condL(p.cond) ? `<div class="cond">${T('condLbl')}: <b>${esc(condL(p.cond))}</b></div>` : ''}
-    ${p.sold ? `<div style="margin-top:8px;color:var(--red);font-weight:700">${T('sold')}</div>` : ''}
-    ${sz.length ? `<h3>${T('sizes')}</h3><div class="sz" id="szs">${sz.map(s => `<button class="szb ${S.pvSize === s ? 'on' : ''}" data-act="size" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
-    ${ds ? `<h3>${T('desc')}</h3><p>${esc(ds)}</p>` : ''}</div>
-    <div class="pbar"><button class="btn" data-act="msg" data-id="${p.id}">${T('msg')}</button>
+    <div class="pbody"><div class="pk a1">${esc(p.category || p.brand || '')}</div><h2 class="a1">${esc(tr(p, 'title'))}</h2>
+    ${p.brand && p.category ? `<div class="pbr a2">${esc(p.brand)}</div>` : ''}
+    <div class="ppr a2"><span class="price">${price(p.price)}</span>${d ? `<span class="old">${price(p.old_price)}</span><span class="badge sale" style="position:relative;display:inline-block">-${d}%</span>` : ''}
+    <em class="${p.sold ? 'no' : 'yes'}">${p.sold ? T('sold') : 'В наличии'}</em></div>
+    ${(sz.length || condL(p.cond)) ? `<div class="pinfo a3">${sz.length ? `<div><span>Размер</span><b>${sz.length > 3 ? sz.slice(0, 3).map(esc).join(', ') + '…' : sz.map(esc).join(', ')}</b></div>` : ''}${condL(p.cond) ? `<div><span>Состояние</span><b>${esc(condL(p.cond))}</b></div>` : ''}</div>` : ''}
+    ${sz.length && !p.sold ? `<div class="fl a3">Выберите размер</div><div class="sz a3" id="szs">${sz.map(s => `<button class="szb ${S.pvSize === s ? 'on' : ''}" data-act="size" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
+    ${ds ? `<div class="fl a4">Описание</div><p class="pdesc a4">${esc(ds)}</p>` : ''}</div>
+    <div class="pbar"><button class="btn blue" data-act="msg" data-id="${p.id}">Написать менеджеру</button>
     <button class="btn ghost" data-act="share" data-id="${p.id}" title="${T('share')}"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" transform="translate(-1 0)"/></svg></button>
     <button class="btn ghost ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button></div>`;
   const gal = $('gal');
@@ -1044,12 +1207,13 @@ async function saveForm() {
 
 /* ---------- navigation ---------- */
 function updateBack() {
-  const open = !!(S.pv || S.form || S.zoom !== null);
+  const open = !!(S.pv || S.form || S.page || S.zoom !== null);
   try { open ? WA.BackButton.show() : WA.BackButton.hide(); } catch (e) {}
 }
 function closeTop() {
   if (S.zoom !== null) closeZoom();
   else if (S.sheet) hideSheet();
+  else if (S.page) { S.page = null; $('pg').classList.remove('show'); }
   else if (S.form) { S.form = null; $('fm').classList.remove('show'); }
   else if (S.pv) { S.pv = null; const v = $('pv'); v.classList.add('closing'); setTimeout(() => { if (!S.pv) v.classList.remove('show', 'closing'); }, 260); }
   updateBack();
@@ -1076,7 +1240,19 @@ document.addEventListener('click', async e => {
   if (act === 'zoom') return openZoom(Number(el.dataset.i));
   if (act === 'zoom-close') return closeZoom();
   if (act === 'size') { S.pvSize = el.dataset.v; document.querySelectorAll('#szs .szb').forEach(b => { b.classList.remove('need'); b.classList.toggle('on', b.dataset.v === S.pvSize); }); tg.tap(); return; }
-  if (act === 'brand') { tg.tap(); S.fBrand = new Set([el.dataset.v]); S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.sort = 'def'; S.tab = 'catalog'; S.cat = ''; S.q = ''; render(); scrollTo(0, 0); return; }
+  if (act === 'brand') { tg.tap(); S.fBrand = new Set([el.dataset.v]); S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.sort = 'def'; S.tab = 'home'; S.cat = ''; S.q = ''; S.shown = 10; render(); scrollTo(0, 0); return; }
+  if (act === 'mgr') return tg.tlink('https://t.me/' + mgrName());
+  if (act === 'page') return openPage(el.dataset.p);
+  if (act === 'page-close') return closeTop();
+  if (act === 'more') { S.shown += 10; refreshGrid(); return; }
+  if (act === 'f-sort') { S.sort = el.dataset.v; return fRe(); }
+  if (act === 'f-av') { S.avail = el.dataset.v; return fRe(); }
+  if (act === 'f-sale') { S.fSale = !S.fSale; return fRe(); }
+  if (act === 'f-brand') { const v = el.dataset.v; if (!v) S.fBrand.clear(); else S.fBrand = new Set([v]); return fRe(); }
+  if (act === 'f-cat') { S.cat = el.dataset.v; return fRe(); }
+  if (act === 'f-size') { const v = el.dataset.v; S.fSize.has(v) ? S.fSize.delete(v) : S.fSize.add(v); return fRe(); }
+  if (act === 'f-reset') { S.avail = 'stock'; S.sort = 'def'; S.fBrand.clear(); S.cat = ''; S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.fSale = false; S.fbq = ''; S.fcq = ''; return fRe(); }
+
   if (act === 'smax-save') return admCall('/api/admin/settings', 'PUT', { sale_max: $('smax').value }, () => tg.alert('Сохранено'));
   if (act === 'bc-test' || act === 'bc-send') {
     const text = ($('bc').value || '').trim(); if (!text) return tg.alert('Введите текст сообщения');
@@ -1089,8 +1265,8 @@ document.addEventListener('click', async e => {
   }
   if (act === 'bn-up' || act === 'bn-down') return admCall('/api/admin/banners/' + id + '/move', 'PATCH', { dir: act === 'bn-up' ? -1 : 1 });
   if (act === 'tab') {
-    const t = el.dataset.tab; S.tab = t; S.q = ''; tg.tap(); S.fBrand.clear(); S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.sort = 'def';
-    if (t === 'catalog' || t === 'sale') { S.cat = ''; }
+    let t = el.dataset.tab; if (t === 'catalog' || t === 'sale' || t === 'wheel') t = 'home'; S.tab = t; S.q = ''; S.shown = 10; S.fSale = false; S.cat = ''; tg.tap(); S.fBrand.clear(); S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.sort = 'def';
+    if (t === 'catalog' || t === 'sale') { S.cat = ''; S.cv = 'cat'; }
     render(); scrollTo(0, 0);
     if (t === 'wheel') { try { S.spin = (await api('/api/wheel/me')).spin; if (S.tab === 'wheel' && $('wpanel')) $('wpanel').innerHTML = wheelPanel(); } catch (x) {} }
     if (t === 'admin') { await adminTabLoad(); if (S.tab === 'admin') render(); }
@@ -1098,7 +1274,10 @@ document.addEventListener('click', async e => {
   }
   if (act === 'bn') { const t = el.dataset.t; if (!t) return; if (t === 'invite') return inviteShare(); if (t === 'tiktok') return tg.link(S.cfg.tiktok);
     S.tab = t; S.q = ''; S.fBrand.clear(); S.fSize.clear(); S.pmin = ''; S.pmax = ''; S.sort = 'def'; render(); scrollTo(0, 0); if (t === 'wheel') { try { S.spin = (await api('/api/wheel/me')).spin; if ($('wpanel')) $('wpanel').innerHTML = wheelPanel(); } catch (x) {} } return; }
-  if (act === 'cat') { S.cat = el.dataset.cat; $('app').innerHTML = viewCatalog('catalog'); return; }
+  if (act === 'cat') { S.cat = el.dataset.cat; S.cv = 'list'; $('app').innerHTML = viewCatalog('catalog'); scrollTo(0, 0); return; }
+  if (act === 'cv') { S.cv = el.dataset.v === 'brand' ? 'brand' : 'cat'; if (el.dataset.v === 'back') { S.cat = ''; S.fBrand.clear(); S.q = ''; } $('app').innerHTML = viewCatalog('catalog'); scrollTo(0, 0); return; }
+  if (act === 'reviews') { const u = S.home.reviewsUrl; return /t\.me\//.test(u) ? tg.tlink(u) : tg.link(u); }
+  if (act === 'cardmsg') { const p = S.products.find(x => x.id === id); if (!p) return; const z = sizesOf(p); if (z.length > 1) return openProduct(id); S.pvSize = z[0] || ''; messageManager(id); S.pvSize = ''; return; }
   if (act === 'tiktok') return tg.link(S.cfg.tiktok);
   if (act === 'sheet') return showSheet(el.dataset.s);
   if (act === 'disc') { S.discId = id; return showSheet('disc'); }
@@ -1109,7 +1288,7 @@ document.addEventListener('click', async e => {
     const body = act === 'disc-ok' ? { price: Math.round(base * (1 - pct / 100)), old_price: base } : { price: base, old_price: 0 };
     hideSheet(); return admCall('/api/admin/products/' + p.id + '/price', 'PATCH', body);
   }
-  if (act === 'sheet-close') { if (S.sheet === 'disc') return hideSheet(); hideSheet(); const y = scrollY; $('app').innerHTML = viewCatalog(S.tab === 'sale' ? 'sale' : 'catalog'); scrollTo(0, y); return; }
+  if (act === 'sheet-close') { if (S.sheet === 'disc') return hideSheet(); hideSheet(); S.shown = 10; if (S.tab === 'home') { $('app').innerHTML = viewHome(); scrollTo(0, 0); } return; }
   if (act === 'sh-sort') { S.sort = el.dataset.v; $('sheet').innerHTML = sheetHtml(); return; }
   if (act === 'sh-brand' || act === 'sh-size') { const set = act === 'sh-brand' ? S.fBrand : S.fSize, v = el.dataset.v; set.has(v) ? set.delete(v) : set.add(v); $('sheet').innerHTML = sheetHtml(); return; }
   if (act === 'sh-reset') { if (S.sheet === 'brand') S.fBrand.clear(); if (S.sheet === 'size') S.fSize.clear(); if (S.sheet === 'price') { S.pmin = ''; S.pmax = ''; } $('sheet').innerHTML = sheetHtml(); return; }
@@ -1120,6 +1299,7 @@ document.addEventListener('click', async e => {
   if (act === 'edit') return newForm(S.products.find(p => p.id === id));
   if (act === 'toggle') return admCall('/api/admin/products/' + id + '/sold', 'PATCH');
   if (act === 'del') return tg.confirm('Удалить товар?', ok => { if (ok) admCall('/api/admin/products/' + id, 'DELETE'); });
+  if (act === 'rv-save') return admCall('/api/admin/settings', 'PUT', { reviews_url: $('rvurl').value, reviews_text: $('rvtxt').value });
   if (act === 'bn-seed') return admCall('/api/admin/banners/seed', 'POST', {});
   if (act === 'bn-new') return newBanner(null);
   if (act === 'bn-edit') return newBanner(S.banners.find(b => b.id === id));
@@ -1150,14 +1330,12 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'q') { S.q = e.target.value; refreshGrid(); }
-  if (e.target.id === 'hq') {
-    S.q = e.target.value; S.tab = 'catalog'; S.cat = ''; render(); scrollTo(0, 0);
-    const el = $('q'); if (el) { el.focus(); el.setSelectionRange(S.q.length, S.q.length); }
-  }
+  if (e.target.id === 'q') { S.q = e.target.value; S.shown = 10; refreshGrid(); }
+  if (e.target.id === 'fbq') { S.fbq = e.target.value; $('bchips').innerHTML = brandChips(); }
+  if (e.target.id === 'fcq') { S.fcq = e.target.value; $('cchips').innerHTML = catChips(); }
   if (e.target.id === 'd_pct') { const p = S.products.find(x => x.id === S.discId); if (p && $('d_prev')) $('d_prev').innerHTML = discPrev(p, parseInt(e.target.value, 10)); }
-  if (e.target.id === 'sh_min') S.pmin = e.target.value;
-  if (e.target.id === 'sh_max') S.pmax = e.target.value;
+  if (e.target.id === 'sh_min') { S.pmin = e.target.value; fCount(); }
+  if (e.target.id === 'sh_max') { S.pmax = e.target.value; fCount(); }
 });
 
 (function theme() {
