@@ -48,6 +48,7 @@ async function initDb() {
     alter table products add column if not exists brand text not null default '';
     alter table products add column if not exists old_price integer not null default 0;
     alter table products add column if not exists min_price integer not null default 0;
+    alter table banners add column if not exists video_id integer;
     create table if not exists brands (
       id serial primary key, name text not null unique, position integer not null default 0
     );
@@ -250,7 +251,22 @@ app.get('/img/:id', h(async (req, res) => {
   const { rows } = await pool.query('select mime, data from photos where id=$1', [Number(req.params.id)]);
   if (!rows[0]) return res.sendStatus(404);
   res.set('Cache-Control', 'public, max-age=31536000, immutable');
-  res.type(rows[0].mime).send(rows[0].data);
+  res.set('Accept-Ranges', 'bytes');
+  const d = rows[0].data, total = d.length, m = /bytes=(\d*)-(\d*)/.exec(req.get('range') || '');
+  if (m && (m[1] || m[2])) {
+    let a, b;
+    if (m[1] === '') { a = Math.max(0, total - parseInt(m[2], 10)); b = total - 1; }
+    else { a = parseInt(m[1], 10); b = m[2] === '' ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
+    if (a > b || a >= total) return res.status(416).set('Content-Range', 'bytes */' + total).end();
+    return res.status(206).set({ 'Content-Range': `bytes ${a}-${b}/${total}`, 'Content-Length': b - a + 1, 'Content-Type': rows[0].mime }).end(d.subarray(a, b + 1));
+  }
+  res.type(rows[0].mime).send(d);
+}));
+app.post('/api/admin/video', requireAdmin, express.raw({ type: () => true, limit: '40mb' }), h(async (req, res) => {
+  const mime = String(req.get('content-type') || '').split(';')[0];
+  if (!/^video\/(mp4|quicktime|webm|x-m4v)$/.test(mime) || !Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: 'bad video' });
+  const r = await pool.query('insert into assets(mime,data) values($1,$2) returning id', [mime, req.body]);
+  res.json({ id: r.rows[0].id });
 }));
 
 const isAdminUser = u => !!u && ADMIN_IDS.includes(String(u.id));
@@ -295,7 +311,7 @@ app.get('/api/bootstrap', h(async (req, res) => {
   const [products, brands, banners, prizes, st] = await Promise.all([
     listProducts(isAdminUser(req.user)),
     pool.query('select id,name from brands order by position, id'),
-    pool.query('select id,title_ru,title_en,text_ru,text_en,target,asset_id from banners order by position, id'),
+    pool.query('select id,title_ru,title_en,text_ru,text_en,target,asset_id,video_id from banners order by position, id'),
     pool.query('select id,kind,value from prizes where active order by value desc, id'),
     getSettings(),
   ]);
@@ -565,7 +581,12 @@ async function saveBanner(id, b) {
   const target = ['catalog', 'sale', 'wheel', 'tiktok', 'invite'].includes(b.target) ? b.target : '';
   const aid = b.image ? await newAsset(b.image) : null;
   if (id) {
-    const old = (await pool.query('select asset_id from banners where id=$1', [id])).rows[0];
+    const old = (await pool.query('select asset_id, video_id from banners where id=$1', [id])).rows[0];
+    const vid = Number(b.video_id) || null;
+    if (vid || b.removeVideo) {
+      await pool.query('update banners set video_id=$1 where id=$2', [vid, id]);
+      if (old && old.video_id && old.video_id !== vid) await pool.query('delete from assets where id=$1', [old.video_id]);
+    }
     await pool.query('update banners set title_ru=$1,title_en=$2,text_ru=$3,text_en=$4,target=$5 where id=$6', [...f, target, id]);
     if (aid || b.removeImage) {
       await pool.query('update banners set asset_id=$1 where id=$2', [aid, id]);
@@ -573,8 +594,8 @@ async function saveBanner(id, b) {
     }
   } else {
     await pool.query(
-      `insert into banners(title_ru,title_en,text_ru,text_en,target,asset_id,position)
-       values($1,$2,$3,$4,$5,$6,(select coalesce(max(position),0)+1 from banners))`, [...f, target, aid]);
+      `insert into banners(title_ru,title_en,text_ru,text_en,target,asset_id,video_id,position)
+       values($1,$2,$3,$4,$5,$6,$7,(select coalesce(max(position),0)+1 from banners))`, [...f, target, aid, Number(b.video_id) || null]);
   }
 }
 app.post('/api/admin/banners/seed', requireAdmin, h(async (_req, res) => {
@@ -597,8 +618,9 @@ app.post('/api/admin/banners/seed', requireAdmin, h(async (_req, res) => {
 app.post('/api/admin/banners', requireAdmin, h(async (req, res) => { await saveBanner(null, req.body || {}); res.json({ ok: true }); }));
 app.put('/api/admin/banners/:id', requireAdmin, h(async (req, res) => { await saveBanner(Number(req.params.id), req.body || {}); res.json({ ok: true }); }));
 app.delete('/api/admin/banners/:id', requireAdmin, h(async (req, res) => {
-  const old = (await pool.query('delete from banners where id=$1 returning asset_id', [Number(req.params.id)])).rows[0];
+  const old = (await pool.query('delete from banners where id=$1 returning asset_id, video_id', [Number(req.params.id)])).rows[0];
   if (old && old.asset_id) await pool.query('delete from assets where id=$1', [old.asset_id]);
+  if (old && old.video_id) await pool.query('delete from assets where id=$1', [old.video_id]);
   res.json({ ok: true });
 }));
 
