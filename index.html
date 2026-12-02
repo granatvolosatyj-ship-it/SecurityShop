@@ -489,6 +489,37 @@ main#app{padding-top:14px}
 .bn2 .bs .bt{top:18px;bottom:auto;left:18px;right:30%;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .avr.avov{align-items:flex-start;margin-bottom:10px}
 .avr.avov .rbs{margin-top:48px!important}
+
+.card{border-radius:26px}
+.card .meta{padding:12px 14px 14px}
+.card .meta small{font-size:11px}
+.card .meta b{font-size:16px;line-height:1.2;min-height:38px;margin:5px 0 10px}
+.szr i{min-width:34px;height:34px;border-radius:17px;font-size:13px}
+.szr i.cd{height:34px;border-radius:17px}
+.cbot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.cbot .price{font-size:17px;font-weight:800;color:#fff;white-space:nowrap}
+.cbs{display:flex;gap:6px;flex:none}
+.cbs .fav,.cartb{position:static;width:36px;height:36px;border-radius:50%;border:0;background:#1b1b1e;display:grid;place-items:center;padding:0;flex:none}
+.cartb svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cartb.on{background:#fff}.cartb.on svg{stroke:#000}
+.newt{position:absolute;left:10px;bottom:10px;z-index:2;font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.85);background:rgba(0,0,0,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 8px;border-radius:8px}
+.card .ph .fav{display:none}
+.rb{position:relative}
+.rbc{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:var(--blue);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.rbc:empty{display:none}
+.rvh{margin:30px 0 10px;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rvs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;opacity:.8}
+.rvs::-webkit-scrollbar{display:none}
+.rvs button{flex:none;width:60px;height:76px;border-radius:14px;border:1px solid var(--line);background:#0b0b0c;overflow:hidden;padding:0}
+.rvs img{width:100%;height:100%;object-fit:cover;display:block}
+.pfab.ct{right:104px}.pfab.ct.on{background:#fff}.pfab.ct.on svg{stroke:#000}
+.ci{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci img,.ci .t{width:48px;height:60px;border-radius:10px;object-fit:cover;background:#000;flex:none}
+.cin{flex:1;min-width:0}.cin b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cin span{color:var(--mut);font-size:13px}
+.ci button{background:none;border:0;color:var(--mut);font-size:18px;padding:6px}
+.ctot{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;font-size:17px}
+label.chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px}
+label.chk input{width:20px;height:20px}
 </style>
 </head>
 <body class="anim">
@@ -553,10 +584,13 @@ const ICON = {
   catalog:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   fav:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+  cart:'<svg viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10l2.2-8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
 };
 
-const S = { lang: null, products: [], favs: new Set(), isAdmin: false, cfg: { shop:'SecurityShop', manager:'', tiktok:'' },
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const S = { cart: ls.get('cart', []), rv: ls.get('rv', []), lang: null, products: [], favs: new Set(), isAdmin: false, cfg: { shop:'SecurityShop', manager:'', tiktok:'' },
   cv: 'cat', coupons: [], refAmount: 500, aCoupons: [], lp: 0, brands: [], banners: [], prizes: [], home: { saleMax: 80, cover: null, coverSale: null, coverWheel: null, coverReviews: null, reviewsUrl: '', reviewsText: '', wheelProduct: null }, spin: null,
   tab: 'home', avail: 'stock', fSale: false, shown: 10, page: null, fbq: '', fcq: '', q: '', cat: '', fBrand: new Set(), fSize: new Set(), pmin: '', pmax: '', sort: 'def', sheet: null,
   at: 'items', aStats: null, aAud: 0, favPrice: {}, zoom: null, pvSize: '', aPrizes: [], aSpins: [], pv: null, form: null, rot: 0, spinning: false };
@@ -632,18 +666,18 @@ function list(mode) {
   if (by) r = r.slice().sort(by);
   return r;
 }
+const isNew = p => !p.sold && p.created_at && (Date.now() - new Date(p.created_at).getTime()) < 3 * 86400000;
+const inCart = id => S.cart.some(x => x.id === id);
 function card(p, i) {
-  const on = S.favs.has(p.id), d = disc(p), szs = sizesOf(p);
+  const on = S.favs.has(p.id), szs = sizesOf(p), cl = condL(p.cond);
   const img = p.photos[0] ? `<img loading="lazy" src="/img/${p.photos[0]}">` : '<div class="noimg"></div>';
-  const badge = (p.sold ? `<span class="badge">${T('sold')}</span>` : d ? `<span class="badge sale">-${d}%</span>` : '') +
+  const badge = (p.sold ? `<span class="badge">${T('sold')}</span>` : isNew(p) ? '<span class="newt">NEW</span>' : '') +
     (!p.sold && on && S.favPrice[p.id] > p.price ? `<span class="badge drop">↓ ${T('cheaper')}</span>` : '');
-  const cl = condL(p.cond);
-  const chips = (szs.length || cl) ? `<div class="szr">${szs.slice(0, 2).map(x => `<i>${esc(x)}</i>`).join('')}${szs.length > 2 ? `<i>+${szs.length - 2}</i>` : ''}${cl ? `<i class="cd">${esc(cl)}</i>` : ''}</div>` : '';
+  const chips = (szs.length || cl) ? `<div class="szr">${szs.slice(0, 3).map(x => `<i>${esc(x)}</i>`).join('')}${szs.length > 3 ? `<i>+${szs.length - 3}</i>` : ''}${cl ? `<i class="cd">${esc(cl)}</i>` : ''}</div>` : '<div class="szr"></div>';
   return `<div class="card ${p.sold ? 'sold' : ''}" style="--i:${Math.min(i || 0, 8)}" data-act="open" data-id="${p.id}">
-    <div class="ph">${img}${badge}<button class="fav ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button></div>
+    <div class="ph">${img}${badge}</div>
     <div class="meta"><small>${esc(p.category || p.brand || '')}</small><b>${esc(tr(p, 'title'))}</b>${chips}
-    <div class="pr"><span class="price">${price(p.price)}</span>${d ? `<span class="old">${price(p.old_price)}</span>` : ''}</div>
-    ${p.sold ? '' : `<button class="ord" data-act="cardmsg" data-id="${p.id}">Заказать</button>`}</div></div>`;
+    <div class="cbot"><span class="price">${price(p.price)}</span><div class="cbs"><button class="fav ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button>${p.sold ? '' : `<button class="cartb ${inCart(p.id) ? 'on' : ''}" data-act="cart-add" data-id="${p.id}">${ICON.cart}</button>`}</div></div></div></div>`;
 }
 function gridHtml(l, emptyKey) {
   if (!l.length) return `<div class="empty"><div class="circle">${ICON.search}</div>${T(emptyKey || 'nothing')}</div>`;
@@ -696,10 +730,15 @@ function miniWheel() {
 function mgrName() { return String(S.cfg.manager || 'POKET8').replace(/^@/, ''); }
 const filtersOn = () => S.avail !== 'stock' || (S.sort !== 'def' && S.sort !== 'date') || S.fBrand.size || S.cat || S.fSize.size || S.pmin || S.pmax || S.fSale;
 function moreHtml(l) { return l.length > S.shown ? `<button class="more" data-act="more">Показать ещё</button>` : ''; }
+function rvHtml() {
+  const l = S.rv.map(id => S.products.find(p => p.id === id)).filter(p => p && !p.sold).slice(0, 10);
+  if (!l.length) return '';
+  return `<div class="rvh">Недавно смотрели</div><div class="rvs">${l.map(p => `<button data-act="open" data-id="${p.id}">${p.photos[0] ? `<img loading="lazy" src="/img/${p.photos[0]}">` : ''}</button>`).join('')}</div>`;
+}
 function viewHome() {
   const l = list('catalog'), m = mgrName(), info = (t) => `<div class="inf"><i>!</i><span>${t}</span></div>`;
   const rb = (act, extra, svg) => `<button class="rb" data-act="${act}" ${extra}>${svg}</button>`;
-  const rbsH = `<div class="rbs">${rb('tab', 'data-tab="fav"', ICON.fav)}${rb('page', 'data-p="orders"', '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>')}${rb('mgr', '', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>')}${S.isAdmin ? rb('tab', 'data-tab="admin"', ICON.admin) : ''}</div>`;
+  const rbsH = `<div class="rbs">${rb('tab', 'data-tab="fav"', ICON.fav)}${rb('cart-open', '', ICON.bag + '<i class="rbc" id="cbadge">' + (S.cart.length || '') + '</i>')}${rb('mgr', '', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>')}${S.isAdmin ? rb('tab', 'data-tab="admin"', ICON.admin) : ''}</div>`;
   const bl = S.banners || [];
   const ban = bl.length ? `<div class="bn bn2" id="bn">${bl.map(x => `<div class="bs plain" data-act="bn" data-t="${x.target}">${x.video_id ? `<video src="/asset/${x.video_id}" autoplay muted loop playsinline webkit-playsinline preload="auto" ${x.asset_id ? `poster="/asset/${x.asset_id}"` : ''}></video>` : x.asset_id ? `<img src="/asset/${x.asset_id}">` : ''}${tr(x, 'title') ? `<div class="bt"><b>${esc(tr(x, 'title'))}</b>${tr(x, 'text') ? `<span>${esc(tr(x, 'text'))}</span>` : ''}</div>` : ''}</div>`).join('')}</div>` : '';
   const top = ban + `<div class="avr ${bl.length ? 'avov' : ''}"><div class="ava"><img src="data:image/jpeg;base64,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x1utN0HSrLS7JbC2dbe0hWKMMVOTtUYya/SOxtbexsoLKzhSC2t41ihiQYVEUYVQOwAAFct4p+GPw+8U6u2reI/B+j6pfuio1xc24dyq8AZPYUAfEfhj4c6t47/Y0S+0C1kvNS0LxHdXItoxl5YWiiEgUd2GFbHcKcc15h8EPiXrXwk8eDxFptpFdExPa3dnOSoljJBK5HKsCoIOOCOlfqH4T8M+H/CelnSvDWj2ek2JkMpgtYwibyAC2B3OB+VYXi74UfDfxZdteeIfBejX10/37hrcJK31dcMfxNAHyv4y/bW1HUPDtzY+HvBaaZf3ETRi7nvvOEJIxuVAi5I7ZOPrXzn8KPAPiH4leM7Tw/odrLK00gN1c7SY7aLPzSOewAz9TwOa/RO3/Z1+CsEokTwBpzMDnEkszj8i5Feg+G/D2g+GtPGn+HtHsNKtBz5NpAsSk+pCgZPuaAPzk/bTs4dO+P2qadbjENrY2MEY9FS2jUfoK7L9nz9mLTPij8NLXxddeLrzTJJ7iaE28dmsijY23OSw619meJvhd8O/E2sS6x4g8G6NqeoTBRJc3FsHdgoAGSfQACtzwv4d0PwvpCaR4d0q10uwRmdbe2jCIGY5JwPU0AfNegfsUeCrW8SbWfFmt6lCpyYYo47cP7E/McfTFfSvhTw/o3hbw/aaBoFhFYabZpsggjHCjqTk8kk5JJ5JNalFABRRRQAUUUUAA60UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABSUtFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFJQAtFFFABRRRQAUUUUAFFFFABRRRQAUUUUAJS0UUAFFFFABRRRQAUUUUAFFFFABRRRQAGiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEpaKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigBKWiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q=="></div>${rbsH}</div>`;
@@ -710,7 +749,7 @@ function viewHome() {
     <div class="pills"><button data-act="page" data-p="orders">Заказы</button><button data-act="page" data-p="terms">Пользовательское соглашение</button></div></div>
     <div class="sfr">${searchBox('q')}<button class="fbtn" data-act="sheet" data-s="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtersOn() ? '<b></b>' : ''}</button></div>
     <div class="ah"><h2>Все товары</h2><span id="cnt">${l.length} ${plural(l.length)}</span></div>
-    <div class="grid" id="grid">${gridHtml(l.slice(0, S.shown), S.products.length ? 'nothing' : 'emptyAll')}</div><div id="more">${moreHtml(l)}</div>`;
+    <div class="grid" id="grid">${gridHtml(l.slice(0, S.shown), S.products.length ? 'nothing' : 'emptyAll')}</div><div id="more">${moreHtml(l)}</div>${rvHtml()}`;
 }
 const PAGES = {
   orders: ['Доставка и самовывоз', [
@@ -809,6 +848,10 @@ function filtersHtml() {
 }
 function sheetHtml() {
   if (S.sheet === 'filters') return filtersHtml();
+  if (S.sheet === 'cart') { const it = cartItems(), tot = it.reduce((a, x) => a + x.p.price, 0);
+    return `<h3>Корзина</h3>` + (it.length ? it.map(x => `<div class="ci">${x.p.photos[0] ? `<img src="/img/${x.p.photos[0]}">` : '<div class="t"></div>'}<div class="cin"><b>${esc(tr(x.p, 'title'))}</b><span>${x.size ? 'Размер: ' + esc(x.size) + ' · ' : ''}${price(x.p.price)}</span></div><button data-act="cart-del" data-id="${x.p.id}">✕</button></div>`).join('') +
+      `<div class="ctot"><span>Итого</span><b>${price(tot)}</b></div><div class="fsb" style="position:static;margin:12px 0 0;padding:0"><button class="btn blue" style="width:100%" data-act="cart-send">Написать менеджеру</button></div><div class="hint" style="font-size:12px;margin-top:10px">Менеджер получит список вещей одним сообщением. Корзина хранится на этом телефоне.</div>`
+      : `<div class="hint" style="padding:18px 0 8px;font-size:15px">Пока пусто. Нажмите на значок корзины у товара — можно собрать несколько вещей и написать менеджеру один раз.</div>`); }
   if (S.sheet === 'offer') { const p = S.products.find(x => x.id === S.offerId); if (!p) return '';
     return `<h3>Предложить цену</h3><div class="hint" style="margin:0 0 12px;font-size:14px;line-height:1.5">${esc(tr(p, 'title'))}<br>Цена: <b>${price(p.price)}</b></div>
       <div class="prow"><input id="of_price" type="number" inputmode="numeric" placeholder="Ваша цена, ₽"></div>
@@ -842,6 +885,18 @@ function sheetHtml() {
 function discPrev(p, pct) { return pct > 0 && pct < 100 ? `Новая цена: <b style="color:#ff6b6f">${price(Math.round(discBase(p) * (1 - pct / 100)))}</b> (было ${price(discBase(p))}, -${pct}%)` : 'Введите процент скидки'; }
 function fRe() { const sc = $('sheet').scrollTop; $('sheet').innerHTML = sheetHtml(); $('sheet').scrollTop = sc; }
 function fCount() { const b = $('fshow'); if (b) b.textContent = 'Показать ' + list('catalog').length; }
+function cartItems() { return S.cart.map(c => ({ p: S.products.find(x => x.id === c.id), size: c.size })).filter(x => x.p && !x.p.sold); }
+function cartUI() {
+  ls.set('cart', S.cart);
+  document.querySelectorAll('[data-act="cart-add"]').forEach(b => b.classList.toggle('on', inCart(Number(b.dataset.id))));
+  const c = $('cbadge'); if (c) c.textContent = S.cart.length || '';
+  if (S.sheet === 'cart') $('sheet').innerHTML = sheetHtml();
+}
+function cartToggle(id, size) {
+  tg.tap();
+  if (inCart(id)) S.cart = S.cart.filter(x => x.id !== id); else S.cart.push({ id, size: size || '' });
+  cartUI();
+}
 function showSheet(k) { S.sheet = k; $('sheet').classList.toggle('big', k === 'filters'); $('sheet').innerHTML = sheetHtml(); $('sheet').classList.add('show'); $('sbg').classList.add('show'); }
 function hideSheet() { S.sheet = null; $('sheet').classList.remove('show'); $('sbg').classList.remove('show'); }
 
@@ -937,10 +992,10 @@ function viewAdmin() {
   let h = `<h1>${T('admin')}</h1><div class="chips adm">${tabs.map(([k, t]) => `<button class="chip ${S.at === k ? 'on' : ''}" data-act="atab" data-at="${k}">${t}</button>`).join('')}</div>`;
   if (S.at === 'items') {
     h += `<button class="btn full" data-act="new">+ Добавить товар</button>` + S.products.map(p => `<div class="arow">${p.photos[0] ? `<img src="/img/${p.photos[0]}">` : '<div class="t"></div>'}
-      <div class="ai"><b>${esc(tr(p, 'title'))}</b><span>${price(p.price)}${disc(p) ? ' · -' + disc(p) + '%' : ''}${p.brand ? ' · ' + esc(p.brand) : ''}${p.sold ? ' · продано' : ''}</span></div>
-      <div class="ab"><button data-act="edit" data-id="${p.id}">✎</button><button data-act="toggle" data-id="${p.id}" title="Продан / вернуть">${p.sold ? '↩' : '✓'}</button><button data-act="del" data-id="${p.id}">✕</button></div></div>`).join('');
+      <div class="ai"><b>${esc(tr(p, 'title'))}</b><span>${price(p.price)}${disc(p) ? ' · -' + disc(p) + '%' : ''}${p.brand ? ' · ' + esc(p.brand) : ''}${p.sold ? ' · продано' : ''}${p.hidden ? ' · скрыт' : ''}</span></div>
+      <div class="ab"><button data-act="copy" data-id="${p.id}" title="Копия">⧉</button><button data-act="edit" data-id="${p.id}">✎</button><button data-act="toggle" data-id="${p.id}" title="Продан / вернуть">${p.sold ? '↩' : '✓'}</button><button data-act="del" data-id="${p.id}">✕</button></div></div>`).join('');
   } else if (S.at === 'home') {
-    h += `<div class="sub2">Баннеры (карусель сверху)</div><label class="btn full" style="display:block;text-align:center;position:relative;margin-bottom:8px">+ Добавить баннер с фото<input type="file" accept="image/*" data-ch="bnphoto" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
+    h += `<div class="sub2">Цвет акцента (синий по умолчанию)</div><div class="srow"><input id="accent" type="color" value="${esc(S.home.accent || '#3d8bfd')}" style="width:60px;height:40px;border:0;background:none"><button class="sm" data-act="accent-save">Сохранить</button><button class="sm" data-act="accent-reset">Сбросить</button></div>` + `<div class="sub2">Баннеры (карусель сверху)</div><label class="btn full" style="display:block;text-align:center;position:relative;margin-bottom:8px">+ Добавить баннер с фото<input type="file" accept="image/*" data-ch="bnphoto" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>
       <button class="sm" data-act="bn-new">Баннер с текстом и ссылкой</button><div class="hint">Выберите фото, и баннер появится сразу. Заголовок, текст и ссылку можно добавить кнопкой ✎.</div>` +
       S.banners.map(b => `<div class="arow">${b.asset_id ? `<img src="/asset/${b.asset_id}">` : '<div class="t"></div>'}
         <div class="ai"><b>${esc(b.title_ru || b.title_en || '(без названия)')}</b><span>${esc((targets.find(t => t[0] === b.target) || [])[1] || '')}</span></div>
@@ -1027,6 +1082,7 @@ const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.
 function render() {
   if (['catalog', 'sale', 'wheel'].includes(S.tab)) S.tab = 'home';
   $('logo').textContent = '';
+  if (S.home && /^#[0-9a-fA-F]{6}$/.test(S.home.accent || '')) document.documentElement.style.setProperty('--blue', S.home.accent); else document.documentElement.style.removeProperty('--blue');
   $('lang').textContent = S.lang === 'ru' ? 'EN' : 'RU';
   document.documentElement.lang = S.lang;
   const tabs = ['home', 'fav']; if (S.isAdmin) tabs.push('admin');
@@ -1050,7 +1106,7 @@ function setupBanners() {
 }
 
 /* ---------- product page ---------- */
-function openProduct(id) { S.pv = id; const pp = S.products.find(x => x.id === id); const ss = pp ? sizesOf(pp) : []; S.pvSize = ss.length === 1 ? ss[0] : ''; track('view', id); renderProduct(); $('pv').classList.remove('closing'); $('pv').classList.add('show'); $('pv').scrollTop = 0; updateBack(); }
+function openProduct(id) { S.rv = [id, ...S.rv.filter(x => x !== id)].slice(0, 12); ls.set('rv', S.rv); S.pv = id; const pp = S.products.find(x => x.id === id); const ss = pp ? sizesOf(pp) : []; S.pvSize = ss.length === 1 ? ss[0] : ''; track('view', id); renderProduct(); $('pv').classList.remove('closing'); $('pv').classList.add('show'); $('pv').scrollTop = 0; updateBack(); }
 function renderProduct() {
   const p = S.products.find(x => x.id === S.pv);
   if (!p) { closeTop(); return; }
@@ -1067,6 +1123,7 @@ function renderProduct() {
     ${(sz.length === 1 || condL(p.cond)) ? `<div class="pinfo a3">${sz.length === 1 ? `<div><span>Размер</span><b>${sz.length > 3 ? sz.slice(0, 3).map(esc).join(', ') + '…' : sz.map(esc).join(', ')}</b></div>` : ''}${condL(p.cond) ? `<div><span>Состояние</span><b>${esc(condL(p.cond))}</b></div>` : ''}</div>` : ''}
     ${sz.length > 1 && !p.sold ? `<div class="fl a3">Выберите размер</div><div class="sz a3" id="szs">${sz.map(s => `<button class="szb ${S.pvSize === s ? 'on' : ''}" data-act="size" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}
     ${ds ? `<div class="fl a4">Описание</div><p class="pdesc a4">${esc(ds)}</p>` : ''}</div>
+    <button class="pfab ct ${inCart(p.id) ? 'on' : ''}" data-act="cart-pv" data-id="${p.id}">${ICON.cart}</button>
     <button class="pfab sh" data-act="share" data-id="${p.id}" title="${T('share')}"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></button>
     <button class="pfab fv ${on ? 'on' : ''}" data-act="fav" data-id="${p.id}">${ICON.fav}</button>
     <div class="pbar"><button class="btn blue" data-act="msg" data-id="${p.id}">Написать менеджеру</button>${p.sold ? '' : `<button class="btn wht" data-act="offer" data-id="${p.id}">Предложить цену</button>`}</div>`;
@@ -1163,8 +1220,8 @@ async function toggleFav(id) {
 /* ---------- admin forms ---------- */
 function newForm(p) {
   S.form = p ? { type: 'item', id: p.id, title_ru: p.title_ru, title_en: p.title_en, desc_ru: p.desc_ru, desc_en: p.desc_en, price: p.price, min_price: p.min_price || '', cond: p.cond || '',
-      brand: p.brand, category: p.category, sizes: p.sizes, sold: p.sold, photos: p.photos.map(id => ({ id, url: '/img/' + id })) }
-    : { type: 'item', id: null, title_ru: '', title_en: '', desc_ru: '', desc_en: '', price: '', min_price: '', cond: '', brand: '', category: '', sizes: '', sold: false, photos: [] };
+      brand: p.brand, category: p.category, sizes: p.sizes, sold: p.sold, hidden: !!p.hidden, photos: p.photos.map(id => ({ id, url: '/img/' + id })) }
+    : { type: 'item', id: null, title_ru: '', title_en: '', desc_ru: '', desc_en: '', price: '', min_price: '', cond: '', brand: '', category: '', sizes: '', sold: false, hidden: false, photos: [] };
   openForm();
 }
 function newBanner(b) {
@@ -1182,6 +1239,7 @@ function readForm() {
     ['title_ru', 'title_en', 'text_ru', 'text_en'].forEach(k => { const v = g('b_' + k); if (v !== null) F[k] = v; });
     const t = g('b_target'); if (t !== null) F.target = t; return;
   }
+  if ($('f_hid')) F.hidden = $('f_hid').checked;
   const m = { title_ru: 'f_tru', title_en: 'f_ten', desc_ru: 'f_dru', desc_en: 'f_den', price: 'f_price', min_price: 'f_min', category: 'f_cat', sizes: 'f_sz', brand: 'f_brand', cond: 'f_cond' };
   for (const k in m) { const v = g(m[k]); if (v !== null) F[k] = v; }
 }
@@ -1197,10 +1255,11 @@ function renderForm() {
     <label>Название (RU)</label><input id="f_tru" type="text" value="${esc(F.title_ru)}">
     <label>Название (EN, необязательно)</label><input id="f_ten" type="text" value="${esc(F.title_en)}">
     <label>Бренд</label><select id="f_brand" class="sel"><option value="">— без бренда —</option>${brands.map(b => `<option ${b === F.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
+    <label class="chk"><input id="f_hid" type="checkbox" ${F.hidden ? 'checked' : ''}> Скрыть от покупателей (черновик, виден только вам)</label>
     <label>Состояние</label><select id="f_cond" class="sel"><option value="">— не указано —</option>${Object.entries(COND).map(([k, v]) => `<option value="${k}" ${k === F.cond ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
     <label>Цена, ₽ (текущая)</label><input id="f_price" type="number" inputmode="numeric" value="${esc(F.price)}">
     <label>Минимальная цена, ₽ (для кнопки «Предложить цену»; пусто — кнопки нет)</label><input id="f_min" type="number" inputmode="numeric" value="${esc(F.min_price)}">
-    <div class="hint">Например: старая 10000, цена 9000 — покажется «-10%». Без скидки оставьте пустым.</div>
+    
     <label>Категория</label><input id="f_cat" type="text" placeholder="Например: Куртки" value="${esc(F.category)}">
     <label>Размеры</label><input id="f_sz" type="text" placeholder="S, M, L или 42, 43" value="${esc(F.sizes)}">
     <label>Описание (RU)</label><textarea id="f_dru">${esc(F.desc_ru)}</textarea>
@@ -1288,7 +1347,7 @@ async function saveForm() {
     await api(F.id ? '/api/admin/products/' + F.id : '/api/admin/products', {
       method: F.id ? 'PUT' : 'POST',
       body: { title_ru: F.title_ru, title_en: F.title_en, desc_ru: F.desc_ru, desc_en: F.desc_en, price: F.price, min_price: F.min_price, cond: F.cond, brand: F.brand,
-        category: F.category, sizes: F.sizes, sold: F.sold, photos: F.photos.map(p => p.id ? { id: p.id } : { data: p.data }) }
+        category: F.category, sizes: F.sizes, sold: F.sold, hidden: F.hidden, photos: F.photos.map(p => p.id ? { id: p.id } : { data: p.data }) }
     });
     S.form = null; $('fm').classList.remove('show'); updateBack(); await reloadAdmin();
   } catch (e) { btn.disabled = false; btn.textContent = 'Сохранить'; tg.alert(T('err') + ': ' + e.message); }
@@ -1335,8 +1394,21 @@ document.addEventListener('click', async e => {
     const v = parseInt(($('of_price') || {}).value, 10); if (!(v > 0)) return tg.alert('Введите цену');
     try { const r = await api('/api/offer', { method: 'POST', body: { id: S.offerId, price: v } });
       if (r.accepted) { const pid = S.offerId; hideSheet(); messageManager(pid, v); }
-      else if ($('of_msg')) { $('of_msg').style.color = '#ff6b6f'; $('of_msg').textContent = 'Продавец не согласен на такую цену. Предложите больше.'; }
+      else if ($('of_msg')) { $('of_msg').style.color = '#6fd58f'; $('of_msg').textContent = 'Предложение отправлено продавцу. Если он согласится, ответ придёт вам в бот. Можно также написать менеджеру.'; }
     } catch (er) { tg.alert(T('err')); } return; }
+  if (act === 'cart-open') return showSheet('cart');
+  if (act === 'cart-add') { e.stopPropagation(); const p = S.products.find(x => x.id === id); if (!p) return; if (inCart(id)) return cartToggle(id); const z = sizesOf(p); if (z.length > 1) return openProduct(id); return cartToggle(id, z[0] || ''); }
+  if (act === 'cart-pv') { const p = S.products.find(x => x.id === id); if (!p) return; if (inCart(id)) return cartToggle(id); if (sizesOf(p).length > 1 && !S.pvSize) return tg.alert(T('pickSize')); return cartToggle(id, S.pvSize); }
+  if (act === 'cart-del') { S.cart = S.cart.filter(x => x.id !== id); return cartUI(); }
+  if (act === 'cart-send') {
+    const it = cartItems(); if (!it.length) return; if (!S.cfg.manager) return tg.alert(T('noManager'));
+    const tot = it.reduce((a, x) => a + x.p.price, 0);
+    const text = 'Здравствуйте! Хочу заказать:\n' + it.map((x, k) => `${k + 1}. ${tr(x.p, 'title')}${x.size ? ' (' + x.size + ')' : ''} — ${price(x.p.price)}`).join('\n') + '\nИтого: ' + price(tot);
+    track('msg', it[0].p.id, it[0].size);
+    return tg.tlink('https://t.me/' + S.cfg.manager + '?text=' + encodeURIComponent(text)); }
+  if (act === 'accent-save') return admCall('/api/admin/settings', 'PUT', { accent: $('accent').value }, () => tg.alert('Сохранено'));
+  if (act === 'accent-reset') return admCall('/api/admin/settings', 'PUT', { accent: '' }, () => {});
+  if (act === 'copy') { const p = S.products.find(x => x.id === id); if (!p) return; newForm(p); S.form.id = null; S.form.photos = []; S.form.sold = false; S.form.hidden = false; renderAnyForm(); return; }
   if (act === 'mgr') return tg.tlink('https://t.me/' + mgrName());
   if (act === 'page') return openPage(el.dataset.p);
   if (act === 'page-close') return closeTop();
@@ -1384,7 +1456,7 @@ document.addEventListener('click', async e => {
     const body = act === 'disc-ok' ? { price: Math.round(base * (1 - pct / 100)), old_price: base } : { price: base, old_price: 0 };
     hideSheet(); return admCall('/api/admin/products/' + p.id + '/price', 'PATCH', body);
   }
-  if (act === 'sheet-close') { if (S.sheet === 'disc' || S.sheet === 'offer') return hideSheet(); hideSheet(); S.shown = 10; if (S.tab === 'home') { $('app').innerHTML = viewHome(); scrollTo(0, 0); } return; }
+  if (act === 'sheet-close') { if (S.sheet === 'disc' || S.sheet === 'offer' || S.sheet === 'cart') return hideSheet(); hideSheet(); S.shown = 10; if (S.tab === 'home') { $('app').innerHTML = viewHome(); scrollTo(0, 0); } return; }
   if (act === 'sh-sort') { S.sort = el.dataset.v; $('sheet').innerHTML = sheetHtml(); return; }
   if (act === 'sh-brand' || act === 'sh-size') { const set = act === 'sh-brand' ? S.fBrand : S.fSize, v = el.dataset.v; set.has(v) ? set.delete(v) : set.add(v); $('sheet').innerHTML = sheetHtml(); return; }
   if (act === 'sh-reset') { if (S.sheet === 'brand') S.fBrand.clear(); if (S.sheet === 'size') S.fSize.clear(); if (S.sheet === 'price') { S.pmin = ''; S.pmax = ''; } $('sheet').innerHTML = sheetHtml(); return; }

@@ -49,6 +49,8 @@ async function initDb() {
     alter table products add column if not exists old_price integer not null default 0;
     alter table products add column if not exists min_price integer not null default 0;
     alter table banners add column if not exists video_id integer;
+    alter table products add column if not exists hidden boolean not null default false;
+    create table if not exists offers (id serial primary key, user_id bigint, user_name text, product_id integer, price integer, status text not null default 'pending', created_at timestamptz not null default now());
     create table if not exists brands (
       id serial primary key, name text not null unique, position integer not null default 0
     );
@@ -155,6 +157,7 @@ async function listProducts(admin) {
     select p.*,
       coalesce((select array_agg(id order by position, id) from photos where product_id = p.id), '{}') as photos
     from products p
+    ${admin ? '' : 'where not p.hidden'}
     order by p.sold asc, p.created_at desc, p.id desc
   `);
   return rows.map(r => ({
@@ -166,6 +169,7 @@ async function listProducts(admin) {
     price: r.price,
     old_price: 0,
     offer: r.min_price > 0,
+    hidden: !!r.hidden,
     ...(admin ? { min_price: r.min_price } : {}),
     cond: r.cond,
     brand: r.brand,
@@ -194,16 +198,17 @@ async function saveProduct(id, b) {
       0,
       ['new', 'excellent', 'good', 'fair'].includes(b.cond) ? b.cond : '',
       Math.max(0, parseInt(b.min_price, 10) || 0),
+      !!b.hidden,
     ];
     if (!f[0] && !f[1]) throw new Error('title required');
     if (id) {
       await c.query(
-        'update products set title_ru=$1,title_en=$2,desc_ru=$3,desc_en=$4,price=$5,category=$6,sizes=$7,sold=$8,brand=$9,old_price=$10,cond=$11,min_price=$12 where id=$13',
+        'update products set title_ru=$1,title_en=$2,desc_ru=$3,desc_en=$4,price=$5,category=$6,sizes=$7,sold=$8,brand=$9,old_price=$10,cond=$11,min_price=$12,hidden=$13 where id=$14',
         [...f, id]
       );
     } else {
       const r = await c.query(
-        'insert into products(title_ru,title_en,desc_ru,desc_en,price,category,sizes,sold,brand,old_price,cond,min_price) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id',
+        'insert into products(title_ru,title_en,desc_ru,desc_en,price,category,sizes,sold,brand,old_price,cond,min_price,hidden) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning id',
         f
       );
       id = r.rows[0].id;
@@ -341,7 +346,7 @@ app.get('/api/bootstrap', h(async (req, res) => {
     brands: brands.rows,
     banners: banners.rows,
     prizes: prizes.rows,
-    home: { saleMax: Number(st.sale_max) || 80, cover: Number(st.cover) || null, coverSale: Number(st.cover_sale) || null, coverWheel: Number(st.cover_wheel) || null, coverReviews: Number(st.cover_reviews) || null, reviewsUrl: st.reviews_url || '', reviewsText: st.reviews_text || '', bnTiktok: Number(st.bn_tiktok) || null, bnWheel: Number(st.bn_wheel) || null, bnInvite: Number(st.bn_invite) || null, wheelProduct: products.some(p => p.id === wp) ? wp : null },
+    home: { saleMax: Number(st.sale_max) || 80, cover: Number(st.cover) || null, coverSale: Number(st.cover_sale) || null, coverWheel: Number(st.cover_wheel) || null, coverReviews: Number(st.cover_reviews) || null, reviewsUrl: st.reviews_url || '', reviewsText: st.reviews_text || '', bnTiktok: Number(st.bn_tiktok) || null, bnWheel: Number(st.bn_wheel) || null, bnInvite: Number(st.bn_invite) || null, wheelProduct: products.some(p => p.id === wp) ? wp : null, accent: /^#[0-9a-fA-F]{6}$/.test(st.accent || '') ? st.accent : '' },
     spin,
     coupons,
     refAmount: Number(st.ref_amount) || 500,
@@ -401,10 +406,16 @@ app.post('/api/offer', requireUser, h(async (req, res) => {
   const pid = Number((req.body || {}).id), offer = parseInt((req.body || {}).price, 10) || 0;
   const p = (await pool.query('select title_ru,title_en,price,min_price,sold from products where id=$1', [pid])).rows[0];
   if (!p || p.sold || !(p.min_price > 0) || offer <= 0) return res.status(400).json({ error: 'bad' });
-  const ok = offer >= p.min_price;
-  if (!isAdminUser(req.user)) notifyAdmins(`💰 ${userName(req.user) || 'Покупатель'} предлагает ${offer} ₽ за «${p.title_ru || p.title_en}» (цена ${p.price} ₽, минимум ${p.min_price} ₽) — ${ok ? 'принято, покупатель напишет менеджеру' : 'ниже минимума, отклонено'}`);
-  res.json({ accepted: ok });
+  const ok = offer >= p.min_price, name = userName(req.user) || 'Покупатель', t = p.title_ru || p.title_en;
+  const adm = isAdminUser(req.user);
+  const r = await pool.query('insert into offers(user_id,user_name,product_id,price,status) values($1,$2,$3,$4,$5) returning id', [req.user.id, name, pid, offer, ok ? 'accepted' : 'pending']);
+  if (!adm) {
+    if (ok) notifyAdmins(`💰 ${name} предлагает ${offer} ₽ за «${t}» (цена ${p.price} ₽, минимум ${p.min_price} ₽) — принято автоматически, покупатель напишет менеджеру`);
+    else notifyAdminsKb(`💰 ${name} предлагает ${offer} ₽ за «${t}» (цена ${p.price} ₽, ваш минимум ${p.min_price} ₽). Это ниже минимума — принять?`, [[{ text: '✅ Принять', callback_data: 'of:ok:' + r.rows[0].id }, { text: '❌ Отказать', callback_data: 'of:no:' + r.rows[0].id }]]);
+  }
+  res.json({ accepted: ok, sent: !ok });
 }));
+
 
 app.post('/api/favorites/:id', requireUser, h(async (req, res) => {
   const pid = Number(req.params.id);
@@ -437,6 +448,10 @@ app.patch('/api/admin/products/:id/price', requireAdmin, h(async (req, res) => {
 // ---------- tracking, stats, notifications ----------
 function userName(u) {
   return ([u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ' @' + u.username : '')).trim();
+}
+function notifyAdminsKb(text, kb) {
+  if (!BOT_TOKEN) return;
+  for (const id of ADMIN_IDS) tg('sendMessage', { chat_id: id, text, reply_markup: { inline_keyboard: kb } }).catch(() => {});
 }
 function notifyAdmins(text) {
   if (!BOT_TOKEN) return;
@@ -545,6 +560,7 @@ app.post('/api/admin/broadcast', requireAdmin, h(async (req, res) => {
 app.put('/api/admin/settings', requireAdmin, h(async (req, res) => {
   const b = req.body || {};
   if (typeof b.tiktok === 'string') await setSetting('tiktok', b.tiktok.trim());
+  if (typeof b.accent === 'string') await setSetting('accent', /^#[0-9a-fA-F]{6}$/.test(b.accent.trim()) ? b.accent.trim() : '');
   if ('sale_max' in b) await setSetting('sale_max', String(Math.min(99, Math.max(1, parseInt(b.sale_max, 10) || 80))));
   if (typeof b.reviews_url === 'string') { const u = b.reviews_url.trim(); await setSetting('reviews_url', /^https?:\/\//i.test(u) ? u.slice(0, 300) : ''); }
   if (typeof b.reviews_text === 'string') await setSetting('reviews_text', b.reviews_text.trim().slice(0, 40));
@@ -753,6 +769,21 @@ app.post('/tg/' + HOOK, async (req, res) => {
     if (m && m.from && m.chat && m.chat.type === 'private') {
       await pool.query('insert into bot_users(user_id,name) values($1,$2) on conflict (user_id) do update set blocked=false', [m.from.id, userName(m.from)]).catch(() => {});
     }
+    const cq = req.body && req.body.callback_query;
+    if (cq && cq.data && cq.data.startsWith('of:') && ADMIN_IDS.includes(String(cq.from.id))) {
+      const [, act, oid] = cq.data.split(':');
+      const o = (await pool.query('select o.*, p.title_ru, p.title_en from offers o left join products p on p.id=o.product_id where o.id=$1', [Number(oid)])).rows[0];
+      if (!o || o.status !== 'pending') { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Уже обработано' }); }
+      else {
+        const yes = act === 'ok', t = o.title_ru || o.title_en || 'товар';
+        await pool.query('update offers set status=$1 where id=$2', [yes ? 'accepted' : 'declined', o.id]);
+        const mgr = String(MANAGER || 'POKET8').replace(/^@/, '');
+        await tg('sendMessage', { chat_id: o.user_id, text: yes ? `✅ Ваше предложение ${o.price} ₽ по «${t}» принято! Напишите менеджеру, чтобы оформить заказ.` : `😔 Продавец не согласен на ${o.price} ₽ по «${t}». Можете предложить другую цену.`,
+          reply_markup: { inline_keyboard: [[yes ? { text: '✉️ Написать менеджеру', url: 'https://t.me/' + mgr + '?text=' + encodeURIComponent(`Здравствуйте! Хочу купить «${t}» за ${o.price} ₽ (предложение принято)`) } : { text: '🛍 Открыть магазин', web_app: { url: BASE_URL } }]] } }).catch(() => {});
+        await tg('answerCallbackQuery', { callback_query_id: cq.id, text: yes ? 'Принято, покупателю отправлено' : 'Отказ отправлен' });
+        await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: cq.message.text + (yes ? '\n\n✅ Принято' : '\n\n❌ Отказано') }).catch(() => {});
+      }
+    }
     const mc = req.body && req.body.my_chat_member;
     if (mc && mc.chat && mc.chat.type === 'private' && mc.new_chat_member) {
       const st = mc.new_chat_member.status;
@@ -774,7 +805,7 @@ app.post('/tg/' + HOOK, async (req, res) => {
 });
 
 async function setupBot() {
-  const a = await tg('setWebhook', { url: `${BASE_URL}/tg/${HOOK}`, allowed_updates: ['message', 'my_chat_member'] });
+  const a = await tg('setWebhook', { url: `${BASE_URL}/tg/${HOOK}`, allowed_updates: ['message', 'my_chat_member', 'callback_query'] });
   const b = await tg('setChatMenuButton', {
     menu_button: { type: 'web_app', text: 'Магазин', web_app: { url: BASE_URL } },
   });
