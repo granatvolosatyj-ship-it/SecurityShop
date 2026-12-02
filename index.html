@@ -520,6 +520,21 @@ main#app{padding-top:14px}
 .ctot{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;font-size:17px}
 label.chk{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px}
 label.chk input{width:20px;height:20px}
+
+.sheet.big{left:auto;top:0;right:0;bottom:0;width:min(82vw,320px);max-height:none;height:100%;border-radius:24px 0 0 24px;border-top:0;border-left:1px solid #2a2a2e;padding:calc(16px + env(safe-area-inset-top)) 14px 0;overflow-y:auto}
+.sheet.big.show{animation:sideIn .28s ease both}
+@keyframes sideIn{from{transform:translateX(100%)}to{transform:none}}
+.sheet.big h3{font-size:18px}
+.sheet.big .fl{font-size:11px;margin:14px 0 8px}
+.sheet.big .fcs{gap:6px}
+.sheet.big .fc{padding:7px 11px;font-size:13px;border-radius:16px}
+.sheet.big .search.sm{margin-bottom:8px}
+.sheet.big .search.sm input{padding:8px 10px 8px 36px;font-size:14px;border-radius:12px}
+.sheet.big .search.sm svg{left:11px;width:17px;height:17px}
+.sheet.big .prow input{padding:10px 12px;font-size:14px;border-radius:12px}
+.sheet.big .frs{font-size:13px}
+.sheet.big .fsb{bottom:0;margin:14px -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet.big .fsb .btn{padding:13px;font-size:15px;border-radius:14px}
 </style>
 </head>
 <body class="anim">
