@@ -549,6 +549,33 @@ label.chk input{width:20px;height:20px}
 .sheet.big .frs{font-size:12px}
 .sheet.big .fsb{margin:10px -12px 0;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
 .sheet.big .fsb .btn{padding:11px;font-size:14px;border-radius:12px}
+
+.sheet.big{width:min(86vw,340px);padding:calc(14px + env(safe-area-inset-top)) 14px 0;overflow:hidden}
+.sheet.big.show{display:flex;flex-direction:column;animation:sideIn .28s ease both}
+.sheet.big h3{font-size:19px}
+.sheet.big .fl{font-size:11px;margin:12px 0 7px}
+.sheet.big .fcs{gap:6px}
+.sheet.big .fc{padding:6px 11px;font-size:13px;border-radius:16px}
+.sheet.big .search.sm{margin-bottom:7px}
+.sheet.big .search.sm input{padding:7px 10px 7px 34px;font-size:14px;border-radius:12px}
+.sheet.big .search.sm svg{left:10px;width:16px;height:16px}
+.sheet.big .prow{gap:8px}
+.sheet.big .prow input{padding:9px 11px;font-size:14px;border-radius:12px}
+.sheet.big .frs{font-size:14px}
+.sheet.big .fsb{position:static;margin:auto -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#0e0e10}
+.sheet.big .fsb .btn{padding:13px;font-size:15px;border-radius:14px}
+/* product page */
+.pbody{margin-top:8px;position:relative;z-index:2;background:#000;border-radius:28px 28px 0 0;padding-top:20px}
+.dots{position:relative;z-index:3;margin:-44px 0 0!important;height:10px;justify-content:center}
+.pbody h2{font-size:26px;margin:2px 0 8px}
+.ppr .price{font-size:32px}
+.ppr em.yes{background:rgba(63,191,114,.14);padding:4px 10px;border-radius:10px;font-size:13px}
+.ppr em.no{background:rgba(229,72,77,.14);padding:4px 10px;border-radius:10px;font-size:13px}
+.pinfo{border:0!important;padding:0!important;gap:10px;margin:4px 0 10px}
+.pinfo div{background:#0f0f11;border:1px solid var(--line);border-radius:18px;padding:12px 8px}
+.pbody .szb{border-radius:14px;min-width:54px;padding:12px 16px}
+.pdesc{background:#0c0c0e;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:110px;font-size:15px;line-height:1.55}
+.pbar .btn{border-radius:18px}
 </style>
 </head>
 <body class="anim">
@@ -868,11 +895,10 @@ function filtersHtml() {
   const sortOn = v => (S.sort === 'def' ? 'date' : S.sort) === v;
   return `<div class="fh"><h3>Фильтры</h3><button class="frs" data-act="f-reset">Сбросить</button></div>
     <div class="fl">Сортировка</div><div class="fcs">${fchips([['date', 'Сначала новые'], ['asc', 'Сначала дешевле'], ['desc', 'Сначала дороже'], ['cond', 'По состоянию']], sortOn, 'f-sort')}</div>
-    <div class="fl">Наличие</div><div class="fcs">${fchips([['stock', 'Только в наличии'], ['all', 'Все вещи']], v => S.avail === v, 'f-av')}</div>
+    <div class="fl">Цена, ₽</div><div class="prow"><input id="sh_min" type="number" inputmode="numeric" placeholder="От" value="${esc(S.pmin)}"><input id="sh_max" type="number" inputmode="numeric" placeholder="До" value="${esc(S.pmax)}"></div>
     <div class="fl">Бренд</div><div class="search sm">${ICON.search}<input id="fbq" type="search" placeholder="Поиск бренда" value="${esc(S.fbq)}"></div><div class="fcs" id="bchips">${brandChips()}</div>
     <div class="fl">Категория</div><div class="search sm">${ICON.search}<input id="fcq" type="search" placeholder="Поиск категории" value="${esc(S.fcq)}"></div><div class="fcs" id="cchips">${catChips()}</div>
     ${ss.length ? `<div class="fl">Размер</div><div class="fcs">${fchips(ss.map(x => [x, esc(x)]), v => S.fSize.has(v), 'f-size')}</div>` : ''}
-    <div class="fl">Цена, ₽</div><div class="prow"><input id="sh_min" type="number" inputmode="numeric" placeholder="От" value="${esc(S.pmin)}"><input id="sh_max" type="number" inputmode="numeric" placeholder="До" value="${esc(S.pmax)}"></div>
     <div class="fsb"><button class="btn blue" id="fshow" data-act="sheet-close">Показать ${list('catalog').length}</button></div>`;
 }
 function sheetHtml() {
