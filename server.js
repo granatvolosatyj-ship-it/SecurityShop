@@ -47,6 +47,7 @@ async function initDb() {
     );
     alter table products add column if not exists brand text not null default '';
     alter table products add column if not exists old_price integer not null default 0;
+    alter table products add column if not exists min_price integer not null default 0;
     create table if not exists brands (
       id serial primary key, name text not null unique, position integer not null default 0
     );
@@ -148,7 +149,7 @@ function requireAdmin(req, res, next) {
 }
 
 // ---------- helpers ----------
-async function listProducts() {
+async function listProducts(admin) {
   const { rows } = await pool.query(`
     select p.*,
       coalesce((select array_agg(id order by position, id) from photos where product_id = p.id), '{}') as photos
@@ -162,7 +163,9 @@ async function listProducts() {
     desc_ru: r.desc_ru,
     desc_en: r.desc_en,
     price: r.price,
-    old_price: r.old_price,
+    old_price: 0,
+    offer: r.min_price > 0,
+    ...(admin ? { min_price: r.min_price } : {}),
     cond: r.cond,
     brand: r.brand,
     created_at: r.created_at,
@@ -187,18 +190,19 @@ async function saveProduct(id, b) {
       String(b.sizes || '').trim(),
       !!b.sold,
       String(b.brand || '').trim(),
-      Math.max(0, parseInt(b.old_price, 10) || 0),
+      0,
       ['new', 'excellent', 'good', 'fair'].includes(b.cond) ? b.cond : '',
+      Math.max(0, parseInt(b.min_price, 10) || 0),
     ];
     if (!f[0] && !f[1]) throw new Error('title required');
     if (id) {
       await c.query(
-        'update products set title_ru=$1,title_en=$2,desc_ru=$3,desc_en=$4,price=$5,category=$6,sizes=$7,sold=$8,brand=$9,old_price=$10,cond=$11 where id=$12',
+        'update products set title_ru=$1,title_en=$2,desc_ru=$3,desc_en=$4,price=$5,category=$6,sizes=$7,sold=$8,brand=$9,old_price=$10,cond=$11,min_price=$12 where id=$13',
         [...f, id]
       );
     } else {
       const r = await c.query(
-        'insert into products(title_ru,title_en,desc_ru,desc_en,price,category,sizes,sold,brand,old_price,cond) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id',
+        'insert into products(title_ru,title_en,desc_ru,desc_en,price,category,sizes,sold,brand,old_price,cond,min_price) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning id',
         f
       );
       id = r.rows[0].id;
@@ -289,7 +293,7 @@ app.get('/asset/:id', h(async (req, res) => {
 
 app.get('/api/bootstrap', h(async (req, res) => {
   const [products, brands, banners, prizes, st] = await Promise.all([
-    listProducts(),
+    listProducts(isAdminUser(req.user)),
     pool.query('select id,name from brands order by position, id'),
     pool.query('select id,title_ru,title_en,text_ru,text_en,target,asset_id from banners order by position, id'),
     pool.query('select id,kind,value from prizes where active order by value desc, id'),
@@ -307,7 +311,12 @@ app.get('/api/bootstrap', h(async (req, res) => {
     spin = await lastSpin(req.user.id);
   }
   const wp = Number(st.wheel_product) || 0;
+  const ex = ADMIN_IDS.length ? ADMIN_IDS : ['0'];
+  const popular = (await pool.query(`select product_id id, sum(w)::int sc from (
+      select product_id, 1 w from events where kind='view' and product_id is not null and created_at > now() - interval '30 days' and user_id <> all($1::bigint[])
+      union all select product_id, 3 w from favorites) t group by product_id order by sc desc limit 12`, [ex])).rows.map(r => r.id);
   res.json({
+    popular,
     config: { shop: SHOP_NAME, manager: MANAGER, tiktok: st.tiktok || TIKTOK_DEFAULT, bot: BOT_USERNAME },
     isAdmin: isAdminUser(req.user),
     favorites,
@@ -316,7 +325,7 @@ app.get('/api/bootstrap', h(async (req, res) => {
     brands: brands.rows,
     banners: banners.rows,
     prizes: prizes.rows,
-    home: { saleMax: Number(st.sale_max) || 80, cover: Number(st.cover) || null, coverSale: Number(st.cover_sale) || null, coverWheel: Number(st.cover_wheel) || null, bnTiktok: Number(st.bn_tiktok) || null, bnWheel: Number(st.bn_wheel) || null, bnInvite: Number(st.bn_invite) || null, wheelProduct: products.some(p => p.id === wp) ? wp : null },
+    home: { saleMax: Number(st.sale_max) || 80, cover: Number(st.cover) || null, coverSale: Number(st.cover_sale) || null, coverWheel: Number(st.cover_wheel) || null, coverReviews: Number(st.cover_reviews) || null, reviewsUrl: st.reviews_url || '', reviewsText: st.reviews_text || '', bnTiktok: Number(st.bn_tiktok) || null, bnWheel: Number(st.bn_wheel) || null, bnInvite: Number(st.bn_invite) || null, wheelProduct: products.some(p => p.id === wp) ? wp : null },
     spin,
     coupons,
     refAmount: Number(st.ref_amount) || 500,
@@ -371,7 +380,15 @@ app.post('/api/wheel/spin', requireUser, h(async (req, res) => {
   }
 }));
 
-app.get('/api/products', h(async (_req, res) => res.json(await listProducts())));
+app.get('/api/products', h(async (_req, res) => res.json(await listProducts(false))));
+app.post('/api/offer', requireUser, h(async (req, res) => {
+  const pid = Number((req.body || {}).id), offer = parseInt((req.body || {}).price, 10) || 0;
+  const p = (await pool.query('select title_ru,title_en,price,min_price,sold from products where id=$1', [pid])).rows[0];
+  if (!p || p.sold || !(p.min_price > 0) || offer <= 0) return res.status(400).json({ error: 'bad' });
+  const ok = offer >= p.min_price;
+  if (!isAdminUser(req.user)) notifyAdmins(`💰 ${userName(req.user) || 'Покупатель'} предлагает ${offer} ₽ за «${p.title_ru || p.title_en}» (цена ${p.price} ₽, минимум ${p.min_price} ₽) — ${ok ? 'принято, покупатель напишет менеджеру' : 'ниже минимума, отклонено'}`);
+  res.json({ accepted: ok });
+}));
 
 app.post('/api/favorites/:id', requireUser, h(async (req, res) => {
   const pid = Number(req.params.id);
@@ -513,10 +530,12 @@ app.put('/api/admin/settings', requireAdmin, h(async (req, res) => {
   const b = req.body || {};
   if (typeof b.tiktok === 'string') await setSetting('tiktok', b.tiktok.trim());
   if ('sale_max' in b) await setSetting('sale_max', String(Math.min(99, Math.max(1, parseInt(b.sale_max, 10) || 80))));
+  if (typeof b.reviews_url === 'string') { const u = b.reviews_url.trim(); await setSetting('reviews_url', /^https?:\/\//i.test(u) ? u.slice(0, 300) : ''); }
+  if (typeof b.reviews_text === 'string') await setSetting('reviews_text', b.reviews_text.trim().slice(0, 40));
   if ('daily' in b) await setSetting('daily', b.daily ? '1' : '0');
   if ('ref_amount' in b) await setSetting('ref_amount', String(Math.min(100000, Math.max(1, parseInt(b.ref_amount, 10) || 500))));
   if ('wheel_product' in b) await setSetting('wheel_product', String(Number(b.wheel_product) || ''));
-  for (const k of ['cover', 'cover_sale', 'cover_wheel', 'bn_tiktok', 'bn_wheel', 'bn_invite']) {
+  for (const k of ['cover', 'cover_sale', 'cover_wheel', 'bn_tiktok', 'bn_wheel', 'bn_invite', 'cover_reviews']) {
     if (b[k] === undefined) continue;
     const old = Number((await getSettings())[k]) || 0;
     let nid = '';
